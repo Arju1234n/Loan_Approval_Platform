@@ -12,6 +12,7 @@ const notificationRoutes = require('./modules/notification/routes/notificationRo
 // ---------------------------------------------------------------------------
 // CORS — allow any Vercel / Render / localhost origin robustly.
 // Uses simple string methods instead of RegExp.test() to avoid undefined crashes.
+// This prevents regular expression Denial of Service (ReDoS) and ensures safe requests.
 // ---------------------------------------------------------------------------
 function isOriginAllowed(origin) {
   if (!origin) return true; // curl, Postman, server-to-server — always allow
