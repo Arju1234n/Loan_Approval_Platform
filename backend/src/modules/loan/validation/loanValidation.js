@@ -6,6 +6,10 @@ const numberField = (name, min = 0) =>
 const integerField = (name, min = 0) =>
   body(name).isInt({ min }).withMessage(`${name} must be an integer >= ${min}.`).toInt();
 
+// Rules for loan applications:
+// - age must be >= 19 to satisfy legal loan signing age
+// - creditScore must be in standard range (300+)
+// - dtiRatio must be valid fraction [0, 1]
 const applyLoanValidation = [
   numberField('income', 1),
   numberField('coApplicantIncome', 0).optional(),
