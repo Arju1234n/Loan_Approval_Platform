@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Dev proxy allows testing backend endpoints locally without encountering CORS errors
       // Proxy /api/* to the live Render backend — works without a local server.
       // To use a local backend instead, change target to 'http://localhost:5000'
       '/api': {
