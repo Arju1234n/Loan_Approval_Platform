@@ -2,6 +2,8 @@
 
 > A full-stack, production-grade loan approval system with machine learning inference, role-based authentication, admin override controls, and real-time analytics.
 
+*Note: Designed for high-throughput processing, utilizing modular controllers and asynchronous service calls.*
+
 ---
 
 ## 🧭 Table of Contents
