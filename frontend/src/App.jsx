@@ -12,6 +12,7 @@ import ProfilePage from './features/auth/pages/ProfilePage'
 import AdminDashboard from './features/admin/pages/AdminDashboard'
 import AnalyticsPage from './features/analytics/pages/AnalyticsPage'
 
+// Protects routes from unauthorized access by checking user auth status and roles
 function ProtectedRoute({ children, adminOnly = false }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="page-loader"><span className="spinner" /></div>
