@@ -1,0 +1,412 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CreditWise Three-Service ECS Fargate Architecture (Frontend, Backend API, ML Service)
+  with Application Load Balancer, HTTPS (ACM), Centralized CloudWatch Logs, Health Checks,
+  and AWS Secrets Manager integration.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: production
+    AllowedValues: [staging, production]
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Target VPC ID
+  PublicSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets for the Application Load Balancer
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnets for ECS Fargate tasks
+  CertificateArn:
+    Type: String
+    Description: ACM SSL/TLS certificate ARN for HTTPS listener (443)
+  ClientUrl:
+    Type: String
+    Description: Public HTTPS origin for CORS allowlist (e.g. https://creditwise.example.com)
+  FrontendImage:
+    Type: String
+    Default: creditwise-frontend:latest
+  BackendImage:
+    Type: String
+    Default: creditwise-backend:latest
+  MlServiceImage:
+    Type: String
+    Default: creditwise-ml-service:latest
+  AppSecretsArn:
+    Type: String
+    Description: AWS Secrets Manager ARN containing MONGODB_URI, JWT_SECRET, EMAIL_USER, EMAIL_PASS
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # ECR Repositories (with vulnerability scanning)
+  # ---------------------------------------------------------------------------
+  FrontendEcr:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub creditwise-${EnvironmentName}-frontend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  BackendEcr:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub creditwise-${EnvironmentName}-backend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  MlServiceEcr:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub creditwise-${EnvironmentName}-ml-service
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  # ---------------------------------------------------------------------------
+  # Centralized CloudWatch Logs
+  # ---------------------------------------------------------------------------
+  FrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/creditwise-${EnvironmentName}/frontend
+      RetentionInDays: 30
+
+  BackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/creditwise-${EnvironmentName}/backend
+      RetentionInDays: 30
+
+  MlServiceLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/creditwise-${EnvironmentName}/ml-service
+      RetentionInDays: 30
+
+  # ---------------------------------------------------------------------------
+  # Security Groups
+  # ---------------------------------------------------------------------------
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP/HTTPS traffic to CreditWise ALB
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+
+  TasksSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow ALB traffic to frontend/backend and internal backend->ml-service
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 5000
+          ToPort: 5000
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 8000
+          ToPort: 8000
+          SourceSecurityGroupId: !Ref TasksSecurityGroup
+
+  # ---------------------------------------------------------------------------
+  # IAM Execution Role (ECR + CloudWatch + Secrets Manager)
+  # ---------------------------------------------------------------------------
+  EcsTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadCreditWiseSecrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref AppSecretsArn
+
+  # ---------------------------------------------------------------------------
+  # ECS Cluster & Service Discovery Namespace
+  # ---------------------------------------------------------------------------
+  EcsCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub creditwise-${EnvironmentName}
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  ServiceDiscoveryNamespace:
+    Type: AWS::ServiceDiscovery::PrivateDnsNamespace
+    Properties:
+      Name: creditwise.local
+      Vpc: !Ref VpcId
+
+  MlServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Properties:
+      Name: ml-service
+      DnsConfig:
+        NamespaceId: !Ref ServiceDiscoveryNamespace
+        DnsRecords:
+          - Type: A
+            TTL: 10
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  # ---------------------------------------------------------------------------
+  # Application Load Balancer + HTTPS Listener + Health Checks
+  # ---------------------------------------------------------------------------
+  ApplicationLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub creditwise-${EnvironmentName}-alb
+      Scheme: internet-facing
+      SecurityGroups: [!Ref AlbSecurityGroup]
+      Subnets: !Ref PublicSubnets
+
+  FrontendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub cw-${EnvironmentName}-web-tg
+      Port: 80
+      Protocol: HTTP
+      TargetType: ip
+      VpcId: !Ref VpcId
+      HealthCheckPath: /
+      HealthCheckIntervalSeconds: 30
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  BackendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub cw-${EnvironmentName}-api-tg
+      Port: 5000
+      Protocol: HTTP
+      TargetType: ip
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+      HealthCheckIntervalSeconds: 30
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  HttpRedirectListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ApplicationLoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: redirect
+          RedirectConfig:
+            Protocol: HTTPS
+            Port: '443'
+            StatusCode: HTTP_301
+
+  HttpsListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ApplicationLoadBalancer
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      Certificates:
+        - CertificateArn: !Ref CertificateArn
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref FrontendTargetGroup
+
+  ApiListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref HttpsListener
+      Priority: 10
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref BackendTargetGroup
+
+  # ---------------------------------------------------------------------------
+  # Task Definitions & Services
+  # ---------------------------------------------------------------------------
+  MlServiceTaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub creditwise-${EnvironmentName}-ml
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      Cpu: '512'
+      Memory: '1024'
+      ExecutionRoleArn: !Ref EcsTaskExecutionRole
+      ContainerDefinitions:
+        - Name: ml-service
+          Image: !Ref MlServiceImage
+          PortMappings:
+            - ContainerPort: 8000
+          Environment:
+            - Name: ML_HOST
+              Value: '0.0.0.0'
+            - Name: ML_PORT
+              Value: '8000'
+            - Name: MODELS_DIR
+              Value: models
+            - Name: DATASET_PATH
+              Value: dataset/loan_data.csv
+            - Name: ALLOWED_ORIGINS
+              Value: !Ref ClientUrl
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref MlServiceLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  BackendTaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub creditwise-${EnvironmentName}-backend
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      Cpu: '512'
+      Memory: '1024'
+      ExecutionRoleArn: !Ref EcsTaskExecutionRole
+      ContainerDefinitions:
+        - Name: backend
+          Image: !Ref BackendImage
+          PortMappings:
+            - ContainerPort: 5000
+          Environment:
+            - Name: NODE_ENV
+              Value: production
+            - Name: PORT
+              Value: '5000'
+            - Name: JWT_EXPIRES_IN
+              Value: 7d
+            - Name: ML_SERVICE_URL
+              Value: http://ml-service.creditwise.local:8000
+            - Name: CLIENT_URL
+              Value: !Ref ClientUrl
+          Secrets:
+            - Name: MONGODB_URI
+              ValueFrom: !Sub '${AppSecretsArn}:MONGODB_URI::'
+            - Name: JWT_SECRET
+              ValueFrom: !Sub '${AppSecretsArn}:JWT_SECRET::'
+            - Name: EMAIL_USER
+              ValueFrom: !Sub '${AppSecretsArn}:EMAIL_USER::'
+            - Name: EMAIL_PASS
+              ValueFrom: !Sub '${AppSecretsArn}:EMAIL_PASS::'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref BackendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  FrontendTaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub creditwise-${EnvironmentName}-frontend
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      Cpu: '256'
+      Memory: '512'
+      ExecutionRoleArn: !Ref EcsTaskExecutionRole
+      ContainerDefinitions:
+        - Name: frontend
+          Image: !Ref FrontendImage
+          PortMappings:
+            - ContainerPort: 80
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FrontendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  MlServiceFargate:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: ml-service
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref MlServiceTaskDef
+      DesiredCount: 1
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref PrivateSubnets
+          SecurityGroups: [!Ref TasksSecurityGroup]
+          AssignPublicIp: DISABLED
+      ServiceRegistries:
+        - RegistryArn: !GetAtt MlServiceDiscovery.Arn
+
+  BackendFargate:
+    Type: AWS::ECS::Service
+    DependsOn: ApiListenerRule
+    Properties:
+      ServiceName: backend
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref BackendTaskDef
+      DesiredCount: 2
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref PrivateSubnets
+          SecurityGroups: [!Ref TasksSecurityGroup]
+          AssignPublicIp: DISABLED
+      LoadBalancers:
+        - ContainerName: backend
+          ContainerPort: 5000
+          TargetGroupArn: !Ref BackendTargetGroup
+
+  FrontendFargate:
+    Type: AWS::ECS::Service
+    DependsOn: HttpsListener
+    Properties:
+      ServiceName: frontend
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref FrontendTaskDef
+      DesiredCount: 2
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref PrivateSubnets
+          SecurityGroups: [!Ref TasksSecurityGroup]
+          AssignPublicIp: DISABLED
+      LoadBalancers:
+        - ContainerName: frontend
+          ContainerPort: 80
+          TargetGroupArn: !Ref FrontendTargetGroup
+
+Outputs:
+  AlbDnsName:
+    Description: Public DNS name for CreditWise HTTPS Load Balancer
+    Value: !GetAtt ApplicationLoadBalancer.DNSName
+  FrontendRepositoryUri:
+    Value: !GetAtt FrontendEcr.RepositoryUri
+  BackendRepositoryUri:
+    Value: !GetAtt BackendEcr.RepositoryUri
+  MlServiceRepositoryUri:
+    Value: !GetAtt MlServiceEcr.RepositoryUri

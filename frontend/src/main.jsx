@@ -4,8 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './index.css'
 import App from './App.jsx'
-import { AuthProvider } from './features/auth/hooks/useAuth'
-import { wakeupBackend } from './features/shared/services/wakeup'
+import { AuthProvider } from './hooks/AuthProvider'
+import { wakeupBackend } from './services/wakeup'
 
 // Ping the backend immediately on load — warms up Render's free-tier cold start
 // so it's ready by the time the user clicks Sign In / Create Account.

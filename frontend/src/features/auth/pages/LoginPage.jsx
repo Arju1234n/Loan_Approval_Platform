@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import { CreditCard, Mail, Lock, Eye, EyeOff, ShieldCheck, Loader2 } from 'lucide-react'
+import { useAuth } from '../../../hooks/useAuth'
+import { CreditCard, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import './Auth.css'
 
@@ -30,12 +30,11 @@ export default function LoginPage() {
     try {
       const user = await login(form.email, form.password)
       if (user.role === 'admin') {
-        toast.success(`Welcome Admin! Redirecting to dashboard…`)
-        navigate('/admin')
+        setError('Administrators must sign in through the dedicated Admin Portal.')
         return
       }
       toast.success(`Welcome back, ${user.name}!`)
-      navigate('/')
+      navigate('/dashboard')
     } catch (err) {
       if (err.message.includes(WAKING_UP_MSG)) {
         // Cold-start: show warm-up banner and auto-retry in 10s
@@ -122,12 +121,6 @@ export default function LoginPage() {
         <p className="auth-switch">
           Don't have an account? <Link to="/register">Create one</Link>
         </p>
-
-        {/* Admin portal link */}
-        <Link to="/admin/login" className="admin-portal-link">
-          <ShieldCheck size={13} />
-          Admin Portal →
-        </Link>
       </div>
     </div>
   )

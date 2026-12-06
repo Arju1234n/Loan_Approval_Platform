@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const loanApplicationSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
 
   // Applicant Details
   income:             { type: Number, required: true },
@@ -15,11 +15,12 @@ const loanApplicationSchema = new mongoose.Schema({
   employerCategory:   { type: String },
 
   // Financial Details
-  creditScore:        { type: Number, required: true },
-  existingLoans:      { type: Number, default: 0 },
-  dtiRatio:           { type: Number, required: true },
-  savings:            { type: Number, default: 0 },
-  collateralValue:    { type: Number, default: 0 },
+  creditScore:            { type: Number, required: true },
+  existingLoans:          { type: Number, default: 0 },
+  monthlyDebtObligations: { type: Number, default: 0 },
+  dtiRatio:               { type: Number, required: true },
+  savings:                { type: Number, default: 0 },
+  collateralValue:        { type: Number, default: 0 },
 
   // Loan Details
   loanAmount:         { type: Number, required: true },
@@ -27,21 +28,31 @@ const loanApplicationSchema = new mongoose.Schema({
   loanPurpose:        { type: String, required: true },
   propertyArea:       { type: String },
 
-  // ML Prediction
+  // ML Decision-Support Risk Assessment
   prediction:         { type: String, enum: ['Approved', 'Rejected'] },
   confidence:         { type: Number },
+  riskLevel:          { type: String },
+  modelVersion:       { type: String },
+  mlStatus:           { type: String, enum: ['completed', 'unavailable'], default: 'completed' },
   reasons:            [{ type: String }],
   riskFactors:        [{ type: String }],
 
-  // Status (can be overridden by admin)
+  // Administrative Workflow Status (ML never auto-finalizes)
   status: {
     type: String,
-    enum: ['pending', 'approved', 'rejected', 'under_review'],
-    default: 'pending'
+    enum: ['pending', 'pending_review', 'under_review', 'info_requested', 'approved', 'rejected'],
+    default: 'pending_review',
+    index: true,
   },
   adminOverride:      { type: Boolean, default: false },
   adminNote:          { type: String },
+  applicantResponse:  { type: String },
+  idempotencyKey:     { type: String },
   emailSent:          { type: Boolean, default: false },
 }, { timestamps: true });
+
+loanApplicationSchema.index({ userId: 1, createdAt: -1 });
+loanApplicationSchema.index({ status: 1, createdAt: -1 });
+loanApplicationSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('LoanApplication', loanApplicationSchema);

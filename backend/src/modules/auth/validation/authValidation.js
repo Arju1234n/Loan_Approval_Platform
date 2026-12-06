@@ -1,10 +1,15 @@
 const { body } = require('express-validator');
 
 const registerValidation = [
-  body('name').trim().notEmpty().withMessage('Name is required.'),
-  body('email').isEmail().withMessage('Valid email is required.').normalizeEmail(),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters.'),
-  body('role').optional().isIn(['user', 'admin']).withMessage('Role must be user or admin.'),
+  body('name')
+    .trim()
+    .notEmpty().withMessage('Name is required.')
+    .isLength({ min: 2, max: 80 }).withMessage('Name must be between 2 and 80 characters.'),
+  body('email')
+    .isEmail().withMessage('Valid email is required.')
+    .normalizeEmail(),
+  body('password')
+    .isLength({ min: 6, max: 128 }).withMessage('Password must be between 6 and 128 characters.'),
 ];
 
 const loginValidation = [

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
 import { ShieldCheck, Mail, Lock, Eye, EyeOff, AlertTriangle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import './AdminLogin.css'
@@ -20,7 +20,7 @@ export default function AdminLoginPage() {
     setError('')
     setLoading(true)
     try {
-      const user = await login(form.email, form.password)
+      const user = await login(form.email, form.password, { adminPortal: true })
       if (user.role !== 'admin') {
         // Not an admin — log them out immediately
         localStorage.removeItem('cw_token')
@@ -120,8 +120,7 @@ export default function AdminLoginPage() {
         </form>
 
         <p className="admin-auth-switch">
-          Not an admin?{' '}
-          <Link to="/login">User Login →</Link>
+          Restricted administration endpoint (/admin/login)
         </p>
       </div>
     </div>

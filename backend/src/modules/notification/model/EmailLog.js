@@ -8,7 +8,7 @@ const emailLogSchema = new mongoose.Schema(
   {
     userId:        { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
     applicationId: { type: mongoose.Schema.Types.ObjectId, ref: 'LoanApplication' },
-    type:          { type: String, enum: ['submission', 'approved', 'rejected', 'review'], required: true },
+    type:          { type: String, enum: ['submission', 'approved', 'rejected', 'review', 'info_requested'], required: true },
     to:            { type: String, required: true },
     subject:       { type: String },
     status:        { type: String, enum: ['sent', 'failed'], default: 'sent' },

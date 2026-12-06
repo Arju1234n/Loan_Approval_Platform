@@ -1,32 +1,47 @@
-const { getDashboard, getApplications, getUsers, overrideDecision } = require('../service/adminService');
+const {
+  getDashboard,
+  getApplications,
+  getUsers,
+  getAuditLogs,
+  overrideDecision,
+} = require('../service/adminService');
 
-const dashboard = async (req, res) => {
+const dashboard = async (_req, res, next) => {
   try {
     res.json({ success: true, data: await getDashboard() });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    next(err);
   }
 };
 
-const applications = async (req, res) => {
+const applications = async (req, res, next) => {
   try {
     const data = await getApplications(req.query);
     res.json({ success: true, count: data.length, data });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    next(err);
   }
 };
 
-const users = async (req, res) => {
+const users = async (req, res, next) => {
   try {
     const data = await getUsers(req.query);
     res.json({ success: true, count: data.length, data });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    next(err);
   }
 };
 
-const override = async (req, res) => {
+const auditLogs = async (req, res, next) => {
+  try {
+    const data = await getAuditLogs(req.query);
+    res.json({ success: true, count: data.length, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const override = async (req, res, next) => {
   try {
     const data = await overrideDecision({
       admin: req.user,
@@ -36,8 +51,8 @@ const override = async (req, res) => {
     });
     res.json({ success: true, data });
   } catch (err) {
-    res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    next(err);
   }
 };
 
-module.exports = { dashboard, applications, users, override };
+module.exports = { dashboard, applications, users, auditLogs, override };

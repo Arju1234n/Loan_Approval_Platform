@@ -1,337 +1,162 @@
-# CreditWise — Smart Loan Approval Platform
+# CreditWise — Smart Loan Approval & Credit Risk Assessment Platform
 
-> A full-stack, production-grade loan approval system with machine learning inference, role-based authentication, admin override controls, and real-time analytics.
+> Enterprise fintech monorepo with independently structured Customer Banking Portal (`apps/customer-web`), Banking Operations Admin Console (`apps/admin-web`), Centralized Express 5 API (`services/api`), Local Scikit-learn ML Microservice (`services/ml-service`), and shared workspace packages (`packages/*`).
 
-*Note: Designed for high-throughput processing, utilizing modular controllers and asynchronous service calls.*
-
----
-
-## 🧭 Table of Contents
-
-- [Overview](#overview)
-- [Tech Stack](#tech-stack)
-- [ML Pipeline](#ml-pipeline)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [API Reference](#api-reference)
-- [Deployment](#deployment)
-- [Features](#features)
-- [Credentials](#credentials)
+*No external AI/LLM APIs are used. All ML inference runs locally via Scikit-learn and FastAPI as decision support for human underwriting administrators.*
 
 ---
 
-## Overview
+## Architecture Overview
 
-CreditWise is a three-service monorepo:
+| Service / App | Location | Technology | Local Port |
+|---|---|---|---|
+| **Customer Portal** | `apps/customer-web/` | React 19 + Vite + React Router 7 | `5173` |
+| **Admin Operations Console** | `apps/admin-web/` | React 19 + Vite + Recharts | `5174` |
+| **Centralized Backend API** | `services/api/` | Node.js + Express 5 + MongoDB + Mongoose | `5000` |
+| **ML Risk Engine** | `services/ml-service/` | Python + FastAPI + Scikit-learn (`v2.0.0`) | `8000` |
+| **Shared Packages** | `packages/*` | `@creditwise/shared-types`, `shared-utils`, `api-contracts` | Workspace |
 
-| Service | Technology | Port |
-|---|---|---|
-| **Frontend** | React 18 + Vite | 5173 |
-| **Backend API** | Node.js + Express + MongoDB | 5000 |
-| **ML Engine** | Python + FastAPI + scikit-learn | 8000 |
-
-The backend receives loan applications, forwards them to the ML engine for prediction, stores results in MongoDB Atlas, and returns the decision to the user with confidence score and explainability factors.
-
----
-
-## Tech Stack
-
-### Frontend
-- **React 18** + Vite
-- **React Router v6** — client-side routing
-- **Axios** — API calls with JWT interceptor
-- **Lucide React** — icons
-- **Recharts** — analytics charts
-- **React Hot Toast** — notifications
-- **Vanilla CSS** — dark glassmorphism design system
-
-### Backend
-- **Node.js** + **Express**
-- **MongoDB Atlas** + **Mongoose**
-- **JWT** — authentication & authorization
-- **bcryptjs** — password hashing
-- **express-validator** — input validation
-- **Nodemailer** — email notifications
-
-### ML Engine
-- **FastAPI** — REST API
-- **scikit-learn** — model training & inference
-- **pandas** + **numpy** — data processing
-- **joblib** — model serialization
-- **Gaussian Naive Bayes** — production model (88.4% accuracy)
-
----
-
-## ML Pipeline
-
-Three models are trained and compared. The best F1 score winner is saved and deployed.
-
-```
-Dataset (1,000 samples, 18 features)
-    │
-    ▼
-Step 1: Load & Analyse        → null values, dtypes, class distribution
-Step 2: Clean Data            → median impute (numeric), mode impute (categorical)
-Step 3: Feature Engineering   → LabelEncoder for 7 categorical columns
-Step 4: Train/Test Split      → 80% train / 20% test
-Step 5: Train 3 Models
-    ├── Logistic Regression   → Accuracy: 87.4%  F1: 78.6%
-    ├── KNN (k=5)             → Accuracy: 79.0%  F1: 64.3%
-    └── Naive Bayes           → Accuracy: 88.4%  F1: 79.6%  ← WINNER
-Step 6: Select Best (F1)      → Naive Bayes
-Step 7: Save                  → loan_model.pkl, scaler.pkl, label_encoders.pkl
+```text
+apps/customer-web (:5173) ──┐
+                            ├──► services/api (:5000, /api/v1/*) ──► MongoDB (:27017)
+apps/admin-web    (:5174) ──┘                 │
+                                              └──► services/ml-service (:8000, internal)
 ```
 
-### Model Metrics
-
-| Model | Accuracy | Precision | Recall | F1 Score |
-|---|---|---|---|---|
-| **Naive Bayes** ✅ | **88.42%** | **89.58%** | **71.67%** | **79.63%** |
-| Logistic Regression | 87.37% | 84.62% | 73.33% | 78.57% |
-| KNN (k=5) | 78.95% | 69.23% | 60.00% | 64.29% |
-
-### Input Features (18)
-
-| Feature | Type |
-|---|---|
-| Applicant_Income | Numeric |
-| Coapplicant_Income | Numeric |
-| Age | Numeric |
-| Dependents | Numeric |
-| Credit_Score | Numeric |
-| Existing_Loans | Numeric |
-| DTI_Ratio | Numeric |
-| Savings | Numeric |
-| Collateral_Value | Numeric |
-| Loan_Amount | Numeric |
-| Loan_Term | Numeric |
-| Employment_Status | Categorical |
-| Marital_Status | Categorical |
-| Loan_Purpose | Categorical |
-| Property_Area | Categorical |
-| Education_Level | Categorical |
-| Gender | Categorical |
-| Employer_Category | Categorical |
+*(Legacy compatibility directories `frontend/`, `backend/`, and `ml-service/` remain preserved alongside the refactored enterprise workspace.)*
 
 ---
 
-## Project Structure
+## Monorepo Structure
 
-```
+```text
 Loan_Approval_Platform/
-├── frontend/                   # React + Vite
-│   ├── src/
-│   │   ├── features/
-│   │   │   ├── auth/           # Login, Register, Profile
-│   │   │   ├── home/           # Dashboard with ML comparison
-│   │   │   ├── loan/           # Apply, History, Result pages
-│   │   │   ├── admin/          # Admin dashboard + override modal
-│   │   │   ├── analytics/      # Recharts analytics page
-│   │   │   └── shared/         # AppShell, API service
-│   │   ├── index.css           # Design system (CSS variables, dark theme)
-│   │   └── App.jsx             # Router + route guards
-│   ├── .env                    # VITE_API_URL
-│   └── vite.config.js          # Dev proxy → :5000
-│
-├── backend/                    # Node.js + Express
-│   ├── src/
-│   │   ├── modules/
-│   │   │   ├── auth/           # JWT login, register, profile
-│   │   │   ├── loan/           # Apply, history, result, admin override
-│   │   │   └── analytics/      # Aggregation queries
-│   │   ├── middleware/         # Auth guard, error handler
-│   │   └── app.js             # Express setup + CORS
-│   ├── seed.js                 # Seeds admin user into MongoDB
-│   └── .env
-│
-└── ml-service/                 # FastAPI + scikit-learn
-    ├── api/
-    │   └── main.py             # /predict endpoint
-    ├── models/
-    │   ├── loan_model.pkl      # Trained Naive Bayes
-    │   ├── scaler.pkl          # StandardScaler
-    │   └── label_encoders.pkl  # LabelEncoders
-    ├── training/
-    │   ├── train.py            # Full training pipeline
-    │   └── loan_data.csv       # 1,000 sample dataset
-    └── requirements.txt
+├── apps/
+│   ├── customer-web/          # Independent Customer Portal (React 19 + Vite, :5173)
+│   └── admin-web/             # Independent Banking Ops Admin Console (React 19 + Vite + Recharts, :5174)
+├── services/
+│   ├── api/                   # Centralized Express 5 API (:5000, /api/v1/* + legacy /api/*)
+│   │   ├── seed.js            # Seeds default local admin account
+│   │   ├── tests/             # Jest + Supertest RBAC, workflow, contract & resilience tests
+│   │   └── src/               # config, middleware, modules, services, repositories, validators, utils
+│   └── ml-service/            # Local FastAPI + Scikit-learn risk inference & training service (:8000)
+├── packages/
+│   ├── shared-types/          # Canonical domain enums & statuses (@creditwise/shared-types)
+│   ├── shared-utils/          # Shared design tokens, formatting, DTI/EMI preview, API client
+│   └── api-contracts/         # Versioned /api/v1/* endpoint map & upload validation constraints
+├── tests/                     # Playwright E2E, k6 load testing, and cross-service scripts
+└── docs/                      # Architecture, API, Database Schema, Workflow & Testing docs
 ```
 
 ---
 
-## Getting Started
+## Independent Portals & Capabilities
 
-### Prerequisites
-- Node.js ≥ 18
-- Python ≥ 3.9 (Anaconda recommended)
-- MongoDB Atlas account (or local MongoDB)
+### Customer Banking Portal (`apps/customer-web`)
+- **Authentication**: Landing page (`/`), Registration (`/register`), Customer Login (`/login`), Forgot & Reset Password (`/forgot-password`) with `cw_customer_token` session isolation.
+- **Dashboard & Tracking**: KPIs (`Total`, `Pending`, `Approved`, `Rejected`), recent activity, live application status timeline (`/status`), full history (`/history`), and application details (`/applications/:id`).
+- **4-Step Loan Application (`/apply`)**: Personal info, Employment & Income (enforces `Unemployed` employer rules), Credit/Debt & Assets, Loan Request & Review with live DTI/EMI preview and `X-Idempotency-Key` duplicate prevention.
+- **Document Submission & Clarifications**: Verified file upload (`/documents`, PDF/PNG/JPG ≤ 5 MB with magic-byte & IDOR validation) and info-request responses.
+- **Account & Support**: Notifications center (`/notifications`), Profile & Settings (`/profile`), Help & Support (`/support`), and accessible 404 / Error Boundaries.
 
-### 1. Clone & Install
-
-```bash
-git clone https://github.com/your-username/loan-approval-platform.git
-cd loan-approval-platform
-
-# Install backend
-cd backend && npm install
-
-# Install frontend
-cd ../frontend && npm install
-```
-
-### 2. Train the ML Model
-
-```bash
-cd ml-service
-pip install -r requirements.txt
-python training/train.py
-```
-
-This outputs `models/loan_model.pkl`, `scaler.pkl`, and `label_encoders.pkl`.
-
-### 3. Seed Admin User
-
-```bash
-cd backend
-node seed.js
-```
-
-### 4. Start All 3 Services
-
-**Terminal 1 — Backend:**
-```bash
-cd backend
-npm run dev
-# Runs on http://localhost:5000
-```
-
-**Terminal 2 — ML Engine:**
-```bash
-cd ml-service
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
-# Runs on http://localhost:8000
-```
-
-**Terminal 3 — Frontend:**
-```bash
-cd frontend
-npm run dev
-# Runs on http://localhost:5173
-```
+### Admin Operations Console (`apps/admin-web`)
+- **Enterprise Shell**: Persistent collapsible slate sidebar, global underwriting search bar, automatic JWT expiry enforcement (`cw_admin_token`), and dedicated `/login`.
+- **Executive Dashboard (`/`)**: Portfolio KPIs, monthly approval/rejection chart, ML risk distribution, and recent administrative activity log.
+- **Loan Underwriting (`/underwriting`, `/underwriting/:id`)**: Server-side search, multi-filter (`status`, `riskLevel`, `minAmount`, `maxAmount`), sorting, pagination, Random Forest feature importances, document downloads, decision history, and mandatory-reason Decision Management (`approved`, `rejected`, `info_requested`, `under_review`).
+- **Applicant Management (`/applicants`)**: Borrower search, application history viewer, and account Enable/Disable with mandatory audit reason.
+- **Analytics & Fairness (`/analytics`)**: Monthly trends, DTI/loan/credit distributions, ML performance telemetry, property-area fairness monitoring, and audited CSV/JSON exports.
+- **Immutable Audit Logs (`/audit-logs`)**: Read-only ledger protected by Mongoose update/delete middleware hooks.
+- **System Settings (`/settings`)**: Service health (`API`, `MongoDB`, `ML Engine`), model calibration metadata, role/permission matrix, notification & threshold settings, and admin provisioning.
 
 ---
 
-## Environment Variables
+## Backend API Boundaries (`services/api`)
 
-### `backend/.env`
-
-```env
-PORT=5000
-MONGO_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/creditwise
-JWT_SECRET=your_jwt_secret_here
-JWT_EXPIRES_IN=7d
-ML_SERVICE_URL=http://localhost:8000
-NODE_ENV=development
-
-# Email (optional)
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USER=your@gmail.com
-EMAIL_PASS=your_app_password
-```
-
-### `frontend/.env`
-
-```env
-VITE_API_URL=/api
-```
-
----
-
-## API Reference
-
-### Auth
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | None | Register user |
-| POST | `/api/auth/login` | None | Login (returns JWT) |
-| GET | `/api/auth/me` | JWT | Get current user |
-
-### Loans
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/api/loans/apply` | JWT | Submit loan application |
-| GET | `/api/loans/my-applications` | JWT | Get user's applications |
-| GET | `/api/loans/:id` | JWT | Get single application |
-
-### Admin
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| GET | `/api/admin/dashboard` | Admin | Stats + recent users |
-| GET | `/api/admin/applications` | Admin | All applications |
-| PATCH | `/api/admin/applications/:id/override` | Admin | Override status |
-
-### Analytics
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| GET | `/api/analytics` | Admin | Full analytics data |
-
-### ML Engine (FastAPI)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Service health check |
-| POST | `/predict` | Run ML inference |
-
----
-
-## Deployment
-
-| Service | Platform | Notes |
-|---|---|---|
-| Frontend | **Vercel** | Set root dir = `frontend`, env: `VITE_API_URL` |
-| Backend | **Render** | Set root dir = `backend`, start: `node src/server.js` |
-| ML Engine | **Render** | Set root dir = `ml-service`, start: `uvicorn api.main:app --host 0.0.0.0 --port $PORT` |
-| Database | **MongoDB Atlas** | Already hosted — copy URI to backend `.env` |
-
----
-
-## Features
-
-| Feature | Status |
+| Prefix | Scope |
 |---|---|
-| JWT Authentication (User + Admin) | ✅ |
-| Separate User & Admin login portals | ✅ |
-| Role-based route protection | ✅ |
-| Loan application form (18 features) | ✅ |
-| ML inference via FastAPI | ✅ |
-| 3-model comparison (NB / LR / KNN) | ✅ |
-| Confidence score + explainability | ✅ |
-| Admin override with confirmation modal | ✅ |
-| Analytics dashboard (5 Recharts) | ✅ |
-| Indian Rupee (₹) formatting | ✅ |
-| Dark glassmorphism UI | ✅ |
-| Email notifications | ✅ |
-| MongoDB Atlas persistence | ✅ |
-| Responsive design | ✅ |
+| `/api/v1/auth` | Registration (`role` locked to `user`), Customer login, Admin login, Forgot/Reset password, `me`, `logout` |
+| `/api/v1/customers` | Customer profile view/update, customer dashboard summary, customer notifications |
+| `/api/v1/applications` & `/api/v1/loans` | Loan submission, list own applications, detail (`IDOR` protected), info responses, document upload/download |
+| `/api/v1/underwriting` | Admin queue filtering/pagination, underwriting dossier, mandatory-reason decisions, document downloads |
+| `/api/v1/admin` | Executive dashboard, applicant management, account enable/disable, admin creation |
+| `/api/v1/analytics` | Portfolio distributions, fairness monitoring, audited CSV/JSON export, ML `/model-info` |
+| `/api/v1/audit-logs` | Read-only immutable compliance logs |
+| `/api/v1/notifications` | User in-app notifications and admin email logs |
+| `/api/v1/system` | Multi-service health status, ML metadata, persistent platform settings |
+
+*(Legacy `/api/auth`, `/api/loans`, `/api/admin`, `/api/analytics`, and `/api/notifications` aliases are also mounted for backwards compatibility.)*
 
 ---
 
-## Credentials
+## Local Development Setup
 
-### User Login
-```
-URL:      http://localhost:5173/login
-Email:    [EMAIL_ADDRESS]
-Password: [PASSWORD]
+### 1. Install Dependencies
+```bash
+npm install
+cd services/ml-service && pip install -r requirements.txt
 ```
 
-### Admin Login
+### 2. Configure Environment
+Copy `.env.example` and configure `services/api/.env`:
+```env
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/creditwise
+JWT_SECRET=replace-with-strong-secret
+ML_SERVICE_URL=http://localhost:8000
+CLIENT_URL=http://localhost:5173
+ADMIN_CLIENT_URL=http://localhost:5174
 ```
-URL:      http://localhost:5173/admin/login
-Email:    admin@creditwise.com
-Password: Admin@123
+
+### 3. Seed Default Admin Account
+```bash
+cd services/api && node seed.js
 ```
+Seeds the local administrator account (`admin@creditwise.com` / `Admin@123`). In local development mode, `http://localhost:5174/login` also provides a dev-only `"Fill Seeded Dev Admin"` helper button (automatically stripped from production builds).
+
+### 4. Run All Services Locally
+```bash
+# Terminal 1 — Local ML Microservice (:8000)
+npm run dev:ml
+
+# Terminal 2 — Centralized API (:5000)
+npm run dev:api
+
+
+# Terminal 3 — Customer Portal (:5173)
+npm run dev:customer
+
+# Terminal 4 — Admin Operations Console (:5174)
+npm run dev:admin
+```
+
+- **Customer Signup / Login**: `http://localhost:5173/register` & `http://localhost:5173/login`
+- **Admin Operations Login**: `http://localhost:5174/login`
+
+---
+
+## ML Pipeline & Security Controls
+
+- **Local Scikit-learn Pipeline (`services/ml-service`, `v2.0.0`)**: Trained on `dataset/loan_data.csv` (`1,000` raw synthetic rows / `950` labeled samples). Uses a leak-free `ColumnTransformer` + `CalibratedClassifierCV` (`Random Forest`, held-out ROC-AUC `0.9821`, accuracy `0.9263`, Brier `0.0467`) with `Gender` and `Marital_Status` excluded from inference features and audited via parity checks.
+- **Decision Support Only**: All applications enter `pending_review`; ML predictions never auto-approve or auto-decline applications, and the ML service is never exposed directly to browser clients.
+- **Security & Immutability**: Separate `cw_customer_token` and `cw_admin_token` storage, server-enforced RBAC, IDOR checks, `X-Idempotency-Key` duplicate prevention, magic-byte + MIME + 5 MB document validation, and Mongoose middleware blocking `AdminLog` updates or deletions.
+
+---
+
+## Verification Commands & Latest Observed Results
+
+```bash
+npm run test:api
+npm run test:customer
+npm run test:admin
+npm run test:ml
+```
+
+- **Backend API (`services/api`)**: `4/4` Jest + Supertest suites passed (`16/16` tests covering RBAC, password reset, magic-byte upload validation, IDOR protection, immutable `AdminLog` enforcement, underwriting, analytics export, and ML fallback), `76.04%` statements / `78.07%` lines.
+- **Customer Portal (`apps/customer-web`)**: `2/2` Vitest suites passed (`6/6` tests), `80.64%` statements/lines, ESLint clean, Vite production build succeeded.
+- **Admin Console (`apps/admin-web`)**: `1/1` Vitest suite passed (`4/4` tests), `76.44%` statements/lines, ESLint clean, Vite production build succeeded (`2.07s`).
+- **ML Service (`services/ml-service`)**: `10/10` Pytest tests passed (`Random Forest v2.0.0`, held-out ROC-AUC `0.9821`).
+- **Live Integration**: Verified live `customer-web (:5173) -> api (:5000)`, `admin-web (:5174) -> api (:5000) -> ml-service (:8000) + MongoDB (:27017)`, and seeded `POST /api/v1/auth/admin/login` (`HTTP 200`).
 
 ---
 

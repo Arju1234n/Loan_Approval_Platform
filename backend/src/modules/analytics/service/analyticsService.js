@@ -1,17 +1,38 @@
 const LoanApplication = require('../../loan/model/LoanApplication');
+const AppError = require('../../../utils/AppError');
+const { getMlModelInfo } = require('../../../services/mlServiceClient');
+
+const getModelInfo = async () => {
+  try {
+    return await getMlModelInfo();
+  } catch (err) {
+    throw new AppError(
+      `ML model metadata unavailable: ${err.message}`,
+      503,
+      'ML_SERVICE_UNAVAILABLE',
+    );
+  }
+};
 
 const getAnalytics = async () => {
   const [
     totalApplications,
+    pendingApplications,
     approvedApplications,
     rejectedApplications,
     averages,
     monthlyTrends,
     approvalTrends,
+    riskDistribution,
     loanAmountDistribution,
     creditScoreDistribution,
+    recentApplications,
+    modelPerformance,
   ] = await Promise.all([
     LoanApplication.countDocuments(),
+    LoanApplication.countDocuments({
+      status: { $in: ['pending', 'pending_review', 'under_review', 'info_requested'] },
+    }),
     LoanApplication.countDocuments({ status: 'approved' }),
     LoanApplication.countDocuments({ status: 'rejected' }),
     LoanApplication.aggregate([
@@ -37,11 +58,41 @@ const getAnalytics = async () => {
       { $sort: { '_id.month': 1 } },
     ]),
     LoanApplication.aggregate([
-      { $bucket: { groupBy: '$loanAmount', boundaries: [0, 5000, 10000, 25000, 50000, 100000, 1000000], default: '100000+', output: { count: { $sum: 1 } } } },
+      {
+        $group: {
+          _id: { $ifNull: ['$riskLevel', 'Pending Assessment'] },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
     ]),
     LoanApplication.aggregate([
-      { $bucket: { groupBy: '$creditScore', boundaries: [300, 500, 600, 700, 800, 901], default: 'unknown', output: { count: { $sum: 1 } } } },
+      {
+        $bucket: {
+          groupBy: '$loanAmount',
+          boundaries: [0, 5000, 10000, 25000, 50000, 100000, 1000000],
+          default: '100000+',
+          output: { count: { $sum: 1 } },
+        },
+      },
     ]),
+    LoanApplication.aggregate([
+      {
+        $bucket: {
+          groupBy: '$creditScore',
+          boundaries: [300, 500, 600, 700, 800, 901],
+          default: 'unknown',
+          output: { count: { $sum: 1 } },
+        },
+      },
+    ]),
+    LoanApplication.find()
+      .populate('userId', 'name email')
+      .select('userId loanAmount loanPurpose status riskLevel prediction confidence createdAt')
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
+    getMlModelInfo().catch(() => null),
   ]);
 
   const approvalRate = totalApplications
@@ -50,6 +101,7 @@ const getAnalytics = async () => {
 
   return {
     totalApplications,
+    pendingApplications,
     approvedApplications,
     rejectedApplications,
     approvalRate,
@@ -61,9 +113,21 @@ const getAnalytics = async () => {
       status: item._id.status,
       count: item.count,
     })),
-    loanAmountDistribution: loanAmountDistribution.map((item) => ({ bucket: String(item._id), count: item.count })),
-    creditScoreDistribution: creditScoreDistribution.map((item) => ({ bucket: String(item._id), count: item.count })),
+    riskDistribution: riskDistribution.map((item) => ({
+      riskLevel: String(item._id),
+      count: item.count,
+    })),
+    loanAmountDistribution: loanAmountDistribution.map((item) => ({
+      bucket: String(item._id),
+      count: item.count,
+    })),
+    creditScoreDistribution: creditScoreDistribution.map((item) => ({
+      bucket: String(item._id),
+      count: item.count,
+    })),
+    recentApplications,
+    modelPerformance,
   };
 };
 
-module.exports = { getAnalytics };
+module.exports = { getAnalytics, getModelInfo };

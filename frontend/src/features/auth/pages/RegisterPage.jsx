@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
+import { useAuth } from '../../../hooks/useAuth'
 import { CreditCard, User, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import './Auth.css'
@@ -30,7 +30,7 @@ export default function RegisterPage() {
     try {
       const user = await register(form.name, form.email, form.password)
       toast.success(`Account created! Welcome, ${user.name}!`)
-      navigate('/')
+      navigate('/dashboard')
     } catch (err) {
       if (err.message.includes(WAKING_UP_MSG)) {
         setWarming(true)

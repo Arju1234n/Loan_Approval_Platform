@@ -1,132 +1,114 @@
 # Folder Structure
 
 ```
-loan-approval-platform/
-│
+Loan_Approval_Platform/
+├── .env.example                           # Root Docker Compose env template
 ├── .gitignore
-├── package.json                         # Monorepo root — workspace scripts
+├── docker-compose.yml                     # Local multi-service orchestration
+├── package.json                           # Monorepo workspace scripts
+├── render.yaml                            # Preserved Render deployment spec
 ├── README.md
 │
-├── frontend/                            # React + Vite — User Interface
-│   ├── .env                             # Local env (git-ignored)
-│   ├── .env.example                     # Template (committed)
+├── frontend/                              # React 19 + Vite (port 5173)
+│   ├── .dockerignore
+│   ├── .env.example
 │   ├── .gitignore
-│   ├── index.html                       # App shell HTML
+│   ├── Dockerfile                         # Multi-stage (development & nginx production)
+│   ├── nginx.conf                         # SPA routing + /api proxy to backend:5000
+│   ├── index.html
 │   ├── package.json
-│   ├── vite.config.js
+│   ├── vercel.json                        # Preserved Vercel deployment config
+│   ├── vite.config.js                     # Dev proxy -> VITE_PROXY_TARGET (localhost:5000)
 │   └── src/
-│       ├── main.jsx                     # React entry point + AuthProvider
-│       ├── App.jsx                      # Router + route guards
-│       ├── index.css                    # Global CSS variables & reset
-│       └── features/
-│           ├── auth/
-│           │   ├── hooks/
-│           │   │   └── useAuth.jsx      # AuthContext + useAuth hook
-│           │   └── pages/
-│           │       ├── LoginPage.jsx
-│           │       ├── RegisterPage.jsx
-│           │       ├── ProfilePage.jsx
-│           │       └── Auth.css / ProfilePage.css
-│           ├── home/
-│           │   └── pages/
-│           │       ├── HomePage.jsx     # Dashboard with stat cards
-│           │       └── HomePage.css
-│           ├── loan/
-│           │   └── pages/
-│           │       ├── ApplyPage.jsx    # 4-section loan application form
-│           │       ├── ResultPage.jsx   # AI decision + explainability
-│           │       ├── HistoryPage.jsx  # Searchable application list
-│           │       └── *.css
-│           ├── admin/
-│           │   └── pages/
-│           │       ├── AdminDashboard.jsx  # Stats + override table
-│           │       └── AdminDashboard.css
-│           ├── analytics/
-│           │   └── pages/
-│           │       ├── AnalyticsPage.jsx   # 5 Recharts visualizations
-│           │       └── AnalyticsPage.css
-│           └── shared/
-│               ├── components/
-│               │   ├── AppShell.jsx     # Sidebar layout
-│               │   └── AppShell.css
-│               └── services/
-│                   └── api.js           # Axios instance with JWT interceptor
-│
-├── backend/                             # Node.js / Express — REST API
-│   ├── .env                             # Local env (git-ignored)
-│   ├── .env.example                     # Template (committed)
-│   ├── .gitignore
-│   ├── package.json
-│   └── src/
-│       ├── server.js                    # MongoDB connect + HTTP listen
-│       ├── app.js                       # Express setup, routes, middleware
-│       ├── config/
-│       │   └── db.js                    # Mongoose connection
-│       ├── middleware/
-│       │   ├── auth.js                  # protect + adminOnly JWT guards
-│       │   └── validate.js             # express-validator error handler
+│       ├── main.jsx
+│       ├── App.jsx
+│       ├── index.css
+│       ├── components/
+│       │   └── PageLoader.jsx
+│       ├── hooks/
+│       │   └── useAuth.jsx
+│       ├── layouts/
+│       │   ├── AppShell.jsx
+│       │   └── AppShell.css
+│       ├── routes/
+│       │   ├── ProtectedRoute.jsx
+│       │   └── GuestRoute.jsx
+│       ├── services/
+│       │   ├── api.js
+│       │   └── wakeup.js
 │       ├── utils/
-│       │   └── email.js                # Nodemailer + email templates
+│       │   ├── env.js
+│       │   └── format.js
+│       └── features/
+│           ├── auth/pages/                # LoginPage, AdminLoginPage, RegisterPage
+│           ├── dashboard/pages/           # HomePage
+│           ├── loan/pages/                # ApplyPage, ResultPage, HistoryPage
+│           ├── admin/pages/               # AdminDashboard
+│           ├── analytics/pages/           # AnalyticsPage
+│           └── profile/pages/             # ProfilePage
+│
+├── backend/                               # Node.js + Express (port 5000)
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── seed.js
+│   ├── tests/
+│   └── src/
+│       ├── server.js                      # Env validation + MongoDB connect + HTTP listen (:5000)
+│       ├── app.js                         # Express setup, CORS, routes, error handler
+│       ├── config/
+│       │   ├── env.js                     # Centralized env parsing & validation
+│       │   └── db.js                      # Mongoose connection
+│       ├── middleware/
+│       │   ├── auth.js                    # protect + adminOnly JWT guards
+│       │   └── validate.js                # express-validator handler
+│       ├── services/
+│       │   └── mlServiceClient.js         # FastAPI ML HTTP client
+│       ├── utils/
+│       │   └── email.js                   # Nodemailer + email templates
 │       └── modules/
 │           ├── auth/
-│           │   ├── controller/  authController.js
-│           │   ├── model/       User.js
-│           │   ├── repository/  authRepository.js
-│           │   ├── routes/      authRoutes.js
-│           │   ├── service/     authService.js
-│           │   └── validation/  authValidation.js
 │           ├── loan/
-│           │   ├── controller/  loanController.js
-│           │   ├── model/       LoanApplication.js, PredictionResult.js
-│           │   ├── repository/  loanRepository.js
-│           │   ├── routes/      loanRoutes.js
-│           │   ├── service/     loanService.js
-│           │   └── validation/  loanValidation.js
 │           ├── admin/
-│           │   ├── controller/  adminController.js
-│           │   ├── repository/  adminRepository.js
-│           │   ├── routes/      adminRoutes.js
-│           │   └── service/     adminService.js
 │           ├── analytics/
-│           │   ├── controller/  analyticsController.js
-│           │   ├── routes/      analyticsRoutes.js
-│           │   └── service/     analyticsService.js
 │           └── notification/
-│               ├── controller/  notificationController.js
-│               ├── model/       EmailLog.js, AdminLog.js
-│               ├── routes/      notificationRoutes.js
-│               └── service/     notificationService.js
 │
-├── ml-service/                          # Python FastAPI — ML Microservice
-│   ├── .env                             # Local env (git-ignored)
-│   ├── .env.example                     # Template (committed)
+├── ml-service/                            # Python FastAPI + Scikit-learn (port 8000)
+│   ├── .dockerignore
+│   ├── .env.example
 │   ├── .gitignore
+│   ├── Dockerfile
 │   ├── requirements.txt
 │   ├── api/
 │   │   ├── __init__.py
-│   │   └── main.py                      # FastAPI: GET /, /health, POST /predict
+│   │   └── main.py
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── prediction.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── config.py
 │   ├── training/
 │   │   ├── __init__.py
-│   │   └── train.py                     # Full training pipeline
+│   │   └── train.py
 │   ├── preprocessing/
 │   │   ├── __init__.py
-│   │   └── preprocessing.py             # Shared data-cleaning functions
+│   │   └── preprocessing.py
 │   ├── prediction/
 │   │   ├── __init__.py
-│   │   └── predict.py                   # CLI batch predictor
-│   ├── models/                          # Saved artifacts (git-ignored)
-│   │   ├── loan_model.pkl
-│   │   ├── scaler.pkl
-│   │   ├── label_encoders.pkl
-│   │   ├── feature_columns.pkl
-│   │   └── model_metadata.json
-│   └── dataset/
-│       └── loan_data.csv                # CreditWise dataset
+│   │   └── predict.py
+│   ├── models/
+│   ├── dataset/
+│   │   └── loan_data.csv
+│   └── tests/
+│       └── __init__.py
 │
 └── docs/
     ├── API.md
     ├── ARCHITECTURE.md
     ├── DATABASE_SCHEMA.md
-    ├── FOLDER_STRUCTURE.md              # This file
+    ├── FOLDER_STRUCTURE.md
     └── PROJECT_WORKFLOW.md
 ```

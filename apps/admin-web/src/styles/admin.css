@@ -1,0 +1,185 @@
+@import '@creditwise/shared-utils/tokens.css';
+@import '@creditwise/shared-utils/components.css';
+
+/* Admin Banking Operations Shell */
+.ops-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--cw-sidebar-w) 1fr;
+  transition: grid-template-columns 0.18s ease;
+}
+
+.ops-shell.collapsed {
+  grid-template-columns: var(--cw-sidebar-collapsed-w) 1fr;
+}
+
+.ops-sidebar {
+  background: var(--cw-ops-sidebar-bg);
+  color: var(--cw-ops-sidebar-text);
+  border-right: 1px solid var(--cw-ops-sidebar-border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ops-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+}
+
+.ops-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--cw-primary);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ops-nav-section {
+  padding: 8px 12px 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #98A2B3;
+}
+
+.ops-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.ops-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #D0D5DD;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ops-nav-link:hover {
+  background: var(--cw-ops-sidebar-surface);
+  color: #FFFFFF;
+}
+
+.ops-nav-link.active {
+  background: var(--cw-ops-sidebar-active);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.ops-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--cw-bg);
+}
+
+.ops-topbar {
+  height: var(--cw-topbar-h);
+  background: var(--cw-surface);
+  border-bottom: 1px solid var(--cw-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.ops-main-content {
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+
+.ops-profile-menu {
+  position: relative;
+}
+
+.ops-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 240px;
+  background: var(--cw-surface);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-md);
+  box-shadow: var(--cw-shadow-lg);
+  padding: 8px;
+  z-index: 50;
+}
+
+.ops-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--cw-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.ops-dropdown-item:hover {
+  background: var(--cw-bg-subtle);
+}
+
+.ops-mobile-only {
+  display: none;
+}
+
+.ops-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ops-shell, .ops-shell.collapsed { grid-template-columns: 1fr; }
+  .ops-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 264px;
+    z-index: 45;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .ops-sidebar.mobile-open { transform: translateX(0); }
+  .ops-backdrop.mobile-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.5);
+    z-index: 40;
+  }
+  .ops-mobile-only { display: inline-flex; }
+  .ops-topbar { padding: 0 16px; }
+  .ops-main-content { padding: 18px 16px; }
+}

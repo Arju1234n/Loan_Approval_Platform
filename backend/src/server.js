@@ -1,12 +1,11 @@
-require('dotenv').config();
-
+const { validateEnv } = require('./config/env');
 const app = require('./app');
 const connectDB = require('./config/db');
 
-const PORT = process.env.PORT || 5001;
+const config = validateEnv({ requireMongo: true });
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`CreditWise API listening on port ${PORT}`);
+connectDB(config.mongoUri).then(() => {
+  app.listen(config.port, () => {
+    console.log(`CreditWise API listening on port ${config.port}`);
   });
 });

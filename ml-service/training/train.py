@@ -1,241 +1,299 @@
 """
-AI-Powered Loan Approval System
-Phase 1: Machine Learning Model Training
-Dataset: CreditWise Loan Approval Dataset
+CreditWise ML Training & Evaluation Pipeline (Phase 4)
+
+Implements a leak-free Scikit-learn Pipeline comparing 4 classifiers:
+  1. Logistic Regression
+  2. K-Nearest Neighbors (KNN)
+  3. Gaussian Naive Bayes
+  4. Random Forest
+
+Key Guarantees:
+  - Train / Validation / Test split (60% / 20% / 20%, stratified).
+  - Imputation, encoding, scaling, and calibration fitted strictly on training data.
+  - Sensitive attributes (Gender, Marital_Status) excluded from model features
+    and retained solely for post-hoc fairness auditing on the held-out test set.
+  - Reproducible unified artifact saved to models/loan_pipeline.pkl with
+    versioned metadata in models/model_metadata.json.
 """
 
-import pandas as pd
-import numpy as np
-import joblib
-import os
+from datetime import datetime, timezone
 import json
-from sklearn.model_selection import train_test_split
+import os
+import sys
+from typing import Any, Dict
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.naive_bayes import GaussianNB
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, confusion_matrix
+    accuracy_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
 )
-from sklearn.preprocessing import LabelEncoder, StandardScaler
-import warnings
-warnings.filterwarnings('ignore')
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
 
-# ─────────────────────────────────────────────
-# STEP 1: Load Dataset
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 1: Loading Dataset")
-print("="*60)
-
+# Allow running directly as `python training/train.py` from ml-service/
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_PATH = os.path.join(BASE_DIR, 'dataset', 'loan_data.csv')
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
-df = pd.read_csv(DATA_PATH)
-print(f"✓ Dataset loaded: {df.shape[0]} rows × {df.shape[1]} columns")
-
-# ─────────────────────────────────────────────
-# STEP 2: Data Analysis
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 2: Data Analysis")
-print("="*60)
-
-print("\n── Null Values per Column ──")
-print(df.isnull().sum())
-
-print("\n── Data Types ──")
-print(df.dtypes)
-
-print(f"\n── Duplicates: {df.duplicated().sum()} ──")
-
-print("\n── Target Distribution (Loan_Approved) ──")
-print(df['Loan_Approved'].value_counts())
-
-# ─────────────────────────────────────────────
-# STEP 3: Data Cleaning
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 3: Data Cleaning")
-print("="*60)
-
-# Drop Applicant_ID (just an identifier)
-df.drop(columns=['Applicant_ID'], inplace=True, errors='ignore')
-
-# Remove duplicates
-before = len(df)
-df.drop_duplicates(inplace=True)
-print(f"✓ Removed {before - len(df)} duplicate rows")
-
-# Drop rows with missing target
-df.dropna(subset=['Loan_Approved'], inplace=True)
-
-# Convert target to binary (Yes/No → 1/0)
-df['Loan_Approved'] = df['Loan_Approved'].map({'Yes': 1, 'No': 0})
-
-# Fill numeric missing values with median
-num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-num_cols = [c for c in num_cols if c != 'Loan_Approved']
-for col in num_cols:
-    median_val = df[col].median()
-    df[col].fillna(median_val, inplace=True)
-    print(f"  ✓ Filled '{col}' nulls with median ({median_val:.2f})")
-
-# Fill categorical missing values with mode
-cat_cols = df.select_dtypes(include=['object']).columns.tolist()
-for col in cat_cols:
-    mode_val = df[col].mode()[0]
-    df[col].fillna(mode_val, inplace=True)
-    print(f"  ✓ Filled '{col}' nulls with mode ('{mode_val}')")
-
-print(f"\n✓ Clean dataset: {df.shape[0]} rows × {df.shape[1]} columns")
-print(f"✓ Remaining nulls: {df.isnull().sum().sum()}")
-
-# ─────────────────────────────────────────────
-# STEP 4: Feature Engineering
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 4: Feature Engineering")
-print("="*60)
-
-categorical_features = [
-    'Employment_Status', 'Marital_Status', 'Property_Area',
-    'Education_Level', 'Gender', 'Employer_Category', 'Loan_Purpose'
-]
-
-label_encoders = {}
-for col in categorical_features:
-    le = LabelEncoder()
-    df[col] = le.fit_transform(df[col].astype(str))
-    label_encoders[col] = le
-    print(f"  ✓ Encoded '{col}' → classes: {list(le.classes_)}")
-
-# Save label encoders
-MODELS_DIR = os.path.join(BASE_DIR, 'models')
-os.makedirs(MODELS_DIR, exist_ok=True)
-joblib.dump(label_encoders, os.path.join(MODELS_DIR, 'label_encoders.pkl'))
-print(f"\n✓ Label encoders saved")
-
-# ─────────────────────────────────────────────
-# STEP 5: Train/Test Split
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 5: Train/Test Split (80/20)")
-print("="*60)
-
-feature_cols = [c for c in df.columns if c != 'Loan_Approved']
-X = df[feature_cols]
-y = df['Loan_Approved']
-
-# Save feature columns order
-joblib.dump(feature_cols, os.path.join(MODELS_DIR, 'feature_columns.pkl'))
-print(f"✓ Features: {feature_cols}")
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
+from preprocessing.preprocessing import (
+    CATEGORICAL_FEATURES,
+    MODEL_FEATURES,
+    NUMERIC_FEATURES,
+    SENSITIVE_ATTRIBUTES,
+    build_preprocessor,
+    clean_raw_dataset,
+    prepare_model_inputs,
 )
+from services.config import get_ml_config
 
-# Scale features
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
-joblib.dump(scaler, os.path.join(MODELS_DIR, 'scaler.pkl'))
 
-print(f"✓ Train set: {X_train.shape[0]} samples")
-print(f"✓ Test set:  {X_test.shape[0]} samples")
+RANDOM_STATE = 42
+MODEL_VERSION = "2.0.0"
 
-# ─────────────────────────────────────────────
-# STEP 6: Train Models
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 6: Training Models")
-print("="*60)
 
-models = {
-    'Logistic Regression': LogisticRegression(max_iter=1000, random_state=42),
-    'KNN': KNeighborsClassifier(n_neighbors=5),
-    'Naive Bayes': GaussianNB()
-}
+def evaluate_classifier(estimator, X_eval: pd.DataFrame, y_eval: pd.Series) -> Dict[str, Any]:
+    """Compute classification, ROC-AUC, Brier score, and confusion matrix metrics."""
+    y_pred = estimator.predict(X_eval)
+    y_proba = estimator.predict_proba(X_eval)[:, 1]
 
-results = {}
-trained_models = {}
-
-for name, model in models.items():
-    print(f"\n  Training {name}...")
-    model.fit(X_train_scaled, y_train)
-    y_pred = model.predict(X_test_scaled)
-    trained_models[name] = model
-
-    acc  = accuracy_score(y_test, y_pred)
-    prec = precision_score(y_test, y_pred, zero_division=0)
-    rec  = recall_score(y_test, y_pred, zero_division=0)
-    f1   = f1_score(y_test, y_pred, zero_division=0)
-    cm   = confusion_matrix(y_test, y_pred).tolist()
-
-    results[name] = {
-        'accuracy':  round(acc, 4),
-        'precision': round(prec, 4),
-        'recall':    round(rec, 4),
-        'f1_score':  round(f1, 4),
-        'confusion_matrix': cm
+    return {
+        "accuracy": round(float(accuracy_score(y_eval, y_pred)), 4),
+        "precision": round(float(precision_score(y_eval, y_pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(y_eval, y_pred, zero_division=0)), 4),
+        "f1_score": round(float(f1_score(y_eval, y_pred, zero_division=0)), 4),
+        "roc_auc": round(float(roc_auc_score(y_eval, y_proba)), 4),
+        "brier_score": round(float(brier_score_loss(y_eval, y_proba)), 4),
+        "confusion_matrix": confusion_matrix(y_eval, y_pred).tolist(),
     }
-    print(f"    ✓ Accuracy: {acc:.4f} | Precision: {prec:.4f} | Recall: {rec:.4f} | F1: {f1:.4f}")
 
-# ─────────────────────────────────────────────
-# STEP 7: Evaluate & Compare
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 7 & 8: Model Evaluation Comparison")
-print("="*60)
 
-print(f"\n{'Model':<25} {'Accuracy':>10} {'Precision':>10} {'Recall':>10} {'F1 Score':>10}")
-print("-" * 65)
-for name, metrics in results.items():
-    print(f"{name:<25} {metrics['accuracy']:>10.4f} {metrics['precision']:>10.4f} "
-          f"{metrics['recall']:>10.4f} {metrics['f1_score']:>10.4f}")
+def compute_fairness_audit(
+    sensitive_test: pd.DataFrame,
+    y_true: pd.Series,
+    y_pred: np.ndarray,
+) -> Dict[str, Any]:
+    """
+    Audit positive prediction rates and approval parity gaps across excluded
+    sensitive attributes on the held-out test set.
+    """
+    audit: Dict[str, Any] = {}
+    eval_df = sensitive_test.copy()
+    eval_df["y_true"] = y_true.values
+    eval_df["y_pred"] = y_pred
 
-# ─────────────────────────────────────────────
-# STEP 9: Select Best Model
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 9: Best Model Selection")
-print("="*60)
+    for attr in SENSITIVE_ATTRIBUTES:
+        if attr not in eval_df.columns:
+            continue
+        group_stats = {}
+        rates = []
+        sub = eval_df.dropna(subset=[attr])
+        for group_val, grp in sub.groupby(attr):
+            pos_rate = float(grp["y_pred"].mean()) if len(grp) else 0.0
+            actual_rate = float(grp["y_true"].mean()) if len(grp) else 0.0
+            rates.append(pos_rate)
+            group_stats[str(group_val)] = {
+                "count": int(len(grp)),
+                "predicted_positive_rate": round(pos_rate, 4),
+                "actual_positive_rate": round(actual_rate, 4),
+            }
 
-best_model_name = max(results, key=lambda k: results[k]['f1_score'])
-best_model = trained_models[best_model_name]
-best_metrics = results[best_model_name]
+        parity_gap = round(max(rates) - min(rates), 4) if len(rates) >= 2 else 0.0
+        audit[attr] = {
+            "groups": group_stats,
+            "demographic_parity_difference": parity_gap,
+        }
 
-print(f"\n🏆 Best Model: {best_model_name}")
-print(f"   F1 Score:  {best_metrics['f1_score']:.4f}")
-print(f"   Accuracy:  {best_metrics['accuracy']:.4f}")
-print(f"   Precision: {best_metrics['precision']:.4f}")
-print(f"   Recall:    {best_metrics['recall']:.4f}")
+    return audit
 
-# ─────────────────────────────────────────────
-# STEP 10: Save Best Model
-# ─────────────────────────────────────────────
-print("\n" + "="*60)
-print("STEP 10: Saving Model")
-print("="*60)
 
-MODEL_PATH = os.path.join(MODELS_DIR, 'loan_model.pkl')
-joblib.dump(best_model, MODEL_PATH)
-print(f"✓ Model saved → {MODEL_PATH}")
+def run_training_pipeline() -> Dict[str, Any]:
+    cfg = get_ml_config()
+    data_path = str(cfg.dataset_path)
+    models_dir = str(cfg.models_dir)
+    os.makedirs(models_dir, exist_ok=True)
 
-# Save results metadata
-metadata = {
-    'best_model': best_model_name,
-    'metrics': best_metrics,
-    'all_results': results,
-    'feature_columns': feature_cols,
-    'categorical_features': categorical_features
-}
-with open(os.path.join(MODELS_DIR, 'model_metadata.json'), 'w') as f:
-    json.dump(metadata, f, indent=2)
-print(f"✓ Metadata saved → model_metadata.json")
+    print("=" * 68)
+    print(f"CreditWise ML Training Pipeline v{MODEL_VERSION}")
+    print("=" * 68)
 
-print("\n" + "="*60)
-print("✅ TRAINING COMPLETE!")
-print("="*60)
-print(f"   Best Model: {best_model_name}")
-print(f"   Saved to:   {MODEL_PATH}")
+    # 1. Load dataset
+    raw_df = pd.read_csv(data_path)
+    print(f"[1/7] Loaded raw dataset: {raw_df.shape[0]} rows x {raw_df.shape[1]} columns")
+    print(f"      Duplicate rows: {int(raw_df.duplicated().sum())}")
+    print(f"      Missing target rows: {int(raw_df['Loan_Approved'].isna().sum())}")
+
+    # 2. Clean rows & separate sensitive attributes
+    cleaned_df, y = clean_raw_dataset(raw_df)
+    X = prepare_model_inputs(cleaned_df)
+    sensitive_df = cleaned_df[SENSITIVE_ATTRIBUTES].copy()
+
+    class_counts = y.value_counts().to_dict()
+    pos_ratio = float(y.mean())
+    print(f"[2/7] Cleaned labeled samples: {len(X)} | Class distribution: {class_counts} (positive={pos_ratio:.2%})")
+
+    # 3. Stratified Train / Validation / Test split (60 / 20 / 20)
+    X_train_val, X_test, y_train_val, y_test, _, sens_test = train_test_split(
+        X, y, sensitive_df, test_size=0.20, random_state=RANDOM_STATE, stratify=y
+    )
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_train_val, y_train_val, test_size=0.25, random_state=RANDOM_STATE, stratify=y_train_val
+    )
+    print(f"[3/7] Splits -> Train: {len(X_train)} | Validation: {len(X_val)} | Test: {len(X_test)}")
+
+    # 4. Candidate pipelines (fit strictly on X_train)
+    candidates = {
+        "Logistic Regression": Pipeline(
+            steps=[
+                ("preprocessor", build_preprocessor(scale_numeric=True)),
+                ("classifier", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=RANDOM_STATE)),
+            ]
+        ),
+        "KNN": Pipeline(
+            steps=[
+                ("preprocessor", build_preprocessor(scale_numeric=True)),
+                ("classifier", KNeighborsClassifier(n_neighbors=7)),
+            ]
+        ),
+        "Naive Bayes": Pipeline(
+            steps=[
+                ("preprocessor", build_preprocessor(scale_numeric=True)),
+                ("classifier", GaussianNB()),
+            ]
+        ),
+        "Random Forest": Pipeline(
+            steps=[
+                ("preprocessor", build_preprocessor(scale_numeric=False)),
+                ("classifier", RandomForestClassifier(
+                    n_estimators=200,
+                    max_depth=8,
+                    min_samples_leaf=5,
+                    class_weight="balanced",
+                    random_state=RANDOM_STATE,
+                )),
+            ]
+        ),
+    }
+
+    print("[4/7] Training and evaluating 4 models on validation set...")
+    validation_results: Dict[str, Dict[str, Any]] = {}
+    fitted_pipelines: Dict[str, Pipeline] = {}
+
+    for name, pipe in candidates.items():
+        pipe.fit(X_train, y_train)
+        fitted_pipelines[name] = pipe
+        metrics = evaluate_classifier(pipe, X_val, y_val)
+        validation_results[name] = metrics
+        print(
+            f"      - {name:<20} | Acc: {metrics['accuracy']:.4f} | "
+            f"Prec: {metrics['precision']:.4f} | Rec: {metrics['recall']:.4f} | "
+            f"F1: {metrics['f1_score']:.4f} | AUC: {metrics['roc_auc']:.4f} | Brier: {metrics['brier_score']:.4f}"
+        )
+
+    # 5. Select best model by validation F1 (tie-break by ROC-AUC)
+    best_model_name = max(
+        validation_results,
+        key=lambda k: (validation_results[k]["f1_score"], validation_results[k]["roc_auc"]),
+    )
+    best_uncalibrated = fitted_pipelines[best_model_name]
+    uncal_val_metrics = validation_results[best_model_name]
+    print(f"[5/7] Selected best validation model: {best_model_name} (Val F1={uncal_val_metrics['f1_score']:.4f})")
+
+    # 6. Calibrate probabilities using 5-fold CV strictly on training data
+    calibrated_estimator = CalibratedClassifierCV(
+        estimator=clone(candidates[best_model_name]),
+        method="sigmoid",
+        cv=5,
+    )
+    calibrated_estimator.fit(X_train, y_train)
+    cal_val_metrics = evaluate_classifier(calibrated_estimator, X_val, y_val)
+
+    use_calibrated = (
+        cal_val_metrics["brier_score"] <= uncal_val_metrics["brier_score"]
+        and cal_val_metrics["roc_auc"] >= uncal_val_metrics["roc_auc"] - 0.01
+    )
+    final_pipeline = calibrated_estimator if use_calibrated else best_uncalibrated
+    calibration_info = {
+        "method": "sigmoid",
+        "applied": bool(use_calibrated),
+        "uncalibrated_val_brier": uncal_val_metrics["brier_score"],
+        "calibrated_val_brier": cal_val_metrics["brier_score"],
+        "uncalibrated_val_f1": uncal_val_metrics["f1_score"],
+        "calibrated_val_f1": cal_val_metrics["f1_score"],
+    }
+    print(
+        f"[6/7] Calibration check -> applied={use_calibrated} | "
+        f"Brier uncal={uncal_val_metrics['brier_score']:.4f} vs cal={cal_val_metrics['brier_score']:.4f}"
+    )
+
+    # 7. Final held-out test evaluation & fairness audit
+    test_metrics = evaluate_classifier(final_pipeline, X_test, y_test)
+    test_preds = final_pipeline.predict(X_test)
+    fairness_audit = compute_fairness_audit(sens_test, y_test, test_preds)
+
+    print(
+        f"[7/7] Held-out Test Metrics ({best_model_name}): "
+        f"Acc={test_metrics['accuracy']:.4f}, Prec={test_metrics['precision']:.4f}, "
+        f"Rec={test_metrics['recall']:.4f}, F1={test_metrics['f1_score']:.4f}, "
+        f"ROC-AUC={test_metrics['roc_auc']:.4f}"
+    )
+
+    pipeline_path = os.path.join(models_dir, "loan_pipeline.pkl")
+    features_path = os.path.join(models_dir, "feature_columns.pkl")
+    metadata_path = os.path.join(models_dir, "model_metadata.json")
+
+    joblib.dump(final_pipeline, pipeline_path)
+    joblib.dump(MODEL_FEATURES, features_path)
+
+    metadata = {
+        "model_version": MODEL_VERSION,
+        "trained_at": datetime.now(timezone.utc).isoformat(),
+        "best_model": best_model_name,
+        "calibrated": bool(use_calibrated),
+        "dataset_info": {
+            "source": "dataset/loan_data.csv",
+            "data_type": "synthetic",
+            "raw_rows": int(len(raw_df)),
+            "clean_labeled_rows": int(len(cleaned_df)),
+            "class_distribution": {str(k): int(v) for k, v in class_counts.items()},
+            "positive_class_ratio": round(pos_ratio, 4),
+            "splits": {
+                "train": int(len(X_train)),
+                "validation": int(len(X_val)),
+                "test": int(len(X_test)),
+            },
+        },
+        "metrics": test_metrics,
+        "test_metrics": test_metrics,
+        "validation_results": validation_results,
+        "all_results": validation_results,
+        "calibration": calibration_info,
+        "feature_columns": MODEL_FEATURES,
+        "numeric_features": NUMERIC_FEATURES,
+        "categorical_features": CATEGORICAL_FEATURES,
+        "excluded_sensitive_attributes": SENSITIVE_ATTRIBUTES,
+        "fairness_audit": fairness_audit,
+    }
+
+    with open(metadata_path, "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
+
+    print(f"Saved pipeline artifact -> {pipeline_path}")
+    print(f"Saved metadata artifact -> {metadata_path}")
+    return metadata
+
+
+if __name__ == "__main__":
+    run_training_pipeline()

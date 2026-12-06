@@ -32,9 +32,14 @@ build/
 # Frontend Build
 frontend/dist/
 
-# Logs
+# Logs & Runtime
 *.log
 logs/
+coverage/
+.coverage
+.pytest_cache/
+backend/uploads/
+services/api/uploads/
 
 # OS
 .DS_Store

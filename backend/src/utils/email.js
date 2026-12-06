@@ -69,7 +69,20 @@ const templates = {
         <p>Your loan application <strong>#${appId}</strong> has been flagged for <strong>manual review</strong> by our team.</p>
         <p>We'll update you within 2-5 business days.</p>
         <hr/>
-        <p style="color:#888;font-size:12px">CreditWise - AI-Powered Loan Decisions</p>
+        <p style="color:#888;font-size:12px">CreditWise - Smart Loan Decisions</p>
+      </div>`,
+  }),
+  info_requested: (name, appId, _amount, meta = {}) => ({
+    subject: 'Additional Information Requested - CreditWise',
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:auto">
+        <h2 style="color:#06b6d4">CreditWise</h2>
+        <p>Hi <strong>${name}</strong>,</p>
+        <p>Our underwriting team needs additional information for loan application <strong>#${appId}</strong>.</p>
+        ${meta.adminNote ? `<p><strong>Requested Details:</strong> ${meta.adminNote}</p>` : ''}
+        <p>Please log in to your CreditWise account to submit your response.</p>
+        <hr/>
+        <p style="color:#888;font-size:12px">CreditWise - Smart Loan Decisions</p>
       </div>`,
   }),
 };
@@ -85,8 +98,8 @@ const templates = {
  * @param {string} opts.userId
  * @param {string} opts.applicationId
  */
-const sendLoanEmail = async ({ to, type, name, appId, amount, status: applicationStatus, confidence, reasons = [], userId, applicationId }) => {
-  const tpl = templates[type]?.(name, appId, amount, { status: applicationStatus, confidence, reasons });
+const sendLoanEmail = async ({ to, type, name, appId, amount, status: applicationStatus, confidence, reasons = [], adminNote, userId, applicationId }) => {
+  const tpl = templates[type]?.(name, appId, amount, { status: applicationStatus, confidence, reasons, adminNote });
   if (!tpl) return;
 
   let deliveryStatus = 'sent';
@@ -105,7 +118,9 @@ const sendLoanEmail = async ({ to, type, name, appId, amount, status: applicatio
   } catch (e) {
     deliveryStatus = 'failed';
     errMsg = e.message;
-    console.error(`[Email] Failed to send "${type}" to ${to}:`, e.message);
+    if (process.env.NODE_ENV !== 'test') {
+      console.warn(`[Email] Skipped/failed "${type}": ${e.message}`);
+    }
   }
 
   // Log regardless of success/failure

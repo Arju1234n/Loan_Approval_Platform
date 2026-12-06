@@ -1,59 +1,60 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAuth } from './features/auth/hooks/useAuth'
-import AppShell from './features/shared/components/AppShell'
-import LoginPage from './features/auth/pages/LoginPage'
-import AdminLoginPage from './features/auth/pages/AdminLoginPage'
-import RegisterPage from './features/auth/pages/RegisterPage'
-import HomePage from './features/home/pages/HomePage'
-import ApplyPage from './features/loan/pages/ApplyPage'
-import ResultPage from './features/loan/pages/ResultPage'
-import HistoryPage from './features/loan/pages/HistoryPage'
-import ProfilePage from './features/auth/pages/ProfilePage'
-import AdminDashboard from './features/admin/pages/AdminDashboard'
-import AnalyticsPage from './features/analytics/pages/AnalyticsPage'
+import { Suspense, lazy } from 'react'
+import { Routes, Route } from 'react-router-dom'
+import AppShell from './layouts/AppShell'
+import ProtectedRoute from './routes/ProtectedRoute'
+import GuestRoute from './routes/GuestRoute'
+import PageLoader from './components/PageLoader'
 
-// Protects routes from unauthorized access by checking user auth status and roles
-function ProtectedRoute({ children, adminOnly = false }) {
-  const { user, loading } = useAuth()
-  if (loading) return <div className="page-loader"><span className="spinner" /></div>
-  if (!user) return <Navigate to="/login" replace />
-  if (adminOnly && user.role !== 'admin') return <Navigate to="/" replace />
-  return children
-}
-
-// Guest route — redirect logged-in users to the right dashboard
-function GuestRoute({ children, adminPortal = false }) {
-  const { user, loading } = useAuth()
-  if (loading) return <div className="page-loader"><span className="spinner" /></div>
-  if (user) return <Navigate to={user.role === 'admin' ? '/admin' : '/'} replace />
-  return children
-}
+const LandingPage = lazy(() => import('./features/landing/pages/LandingPage'))
+const LoginPage = lazy(() => import('./features/auth/pages/LoginPage'))
+const AdminLoginPage = lazy(() => import('./features/auth/pages/AdminLoginPage'))
+const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage'))
+const HomePage = lazy(() => import('./features/dashboard/pages/HomePage'))
+const ApplyPage = lazy(() => import('./features/loan/pages/ApplyPage'))
+const ApplicationDetailsPage = lazy(() => import('./features/loan/pages/ApplicationDetailsPage'))
+const ResultPage = lazy(() => import('./features/loan/pages/ResultPage'))
+const HistoryPage = lazy(() => import('./features/loan/pages/HistoryPage'))
+const ProfilePage = lazy(() => import('./features/profile/pages/ProfilePage'))
+const AdminDashboard = lazy(() => import('./features/admin/pages/AdminDashboard'))
+const ApplicationReviewPage = lazy(() => import('./features/admin/pages/ApplicationReviewPage'))
+const AnalyticsPage = lazy(() => import('./features/analytics/pages/AnalyticsPage'))
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
 
 export default function App() {
   return (
-    <Routes>
-      {/* ── User Auth Routes ── */}
-      <Route path="/login"    element={<GuestRoute><LoginPage /></GuestRoute>} />
-      <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* ── Public User Landing ── */}
+        <Route path="/" element={<LandingPage />} />
 
-      {/* ── Admin Auth Route (separate page) ── */}
-      <Route path="/admin/login" element={<GuestRoute adminPortal><AdminLoginPage /></GuestRoute>} />
+        {/* ── User Auth Routes ── */}
+        <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
+        <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
 
-      {/* ── Authenticated Routes (with sidebar) ── */}
-      <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
-        <Route path="/"           element={<HomePage />} />
-        <Route path="/apply"      element={<ApplyPage />} />
-        <Route path="/result/:id" element={<ResultPage />} />
-        <Route path="/history"    element={<HistoryPage />} />
-        <Route path="/profile"    element={<ProfilePage />} />
+        {/* ── Separate Admin Auth Route ── */}
+        <Route path="/admin/login" element={<GuestRoute><AdminLoginPage /></GuestRoute>} />
 
-        {/* Admin-only routes */}
-        <Route path="/admin"      element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
-        <Route path="/analytics"  element={<ProtectedRoute adminOnly><AnalyticsPage /></ProtectedRoute>} />
-      </Route>
+        {/* ── User Portal Routes ── */}
+        <Route element={<ProtectedRoute userOnly><AppShell /></ProtectedRoute>}>
+          <Route path="/dashboard" element={<HomePage />} />
+          <Route path="/apply" element={<ApplyPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetailsPage />} />
+          <Route path="/result/:id" element={<ResultPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
 
-      {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* ── Separate Admin Portal Routes ── */}
+        <Route element={<ProtectedRoute adminOnly><AppShell /></ProtectedRoute>}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/applications/:id" element={<ApplicationReviewPage />} />
+          <Route path="/admin/analytics" element={<AnalyticsPage />} />
+          <Route path="/admin/profile" element={<ProfilePage />} />
+        </Route>
+
+        {/* ── 404 Not Found ── */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   )
 }

@@ -1,20 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import api from '../../shared/services/api'
 import {
   CheckCircle2, XCircle, Clock, TrendingUp, TrendingDown,
-  ArrowLeft, Cpu, Brain, BarChart3, Shield, Zap,
+  ArrowLeft, Cpu, Brain, Shield, FileText,
 } from 'lucide-react'
+import { useAsyncData } from '../../../hooks/useAsyncData'
+import api from '../../../services/api'
+import { fetchModelMetadata } from '../../../services/mlMetadata'
+import { formatINR } from '../../../utils/format'
+import StatusBadge from '../../../components/StatusBadge'
+import ErrorState from '../../../components/ErrorState'
+import { SkeletonCards, SkeletonBox } from '../../../components/Skeleton'
 import './ResultPage.css'
-
-const INR = (n) =>
-  '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 })
-
-const ML_MODELS = [
-  { name: 'Naive Bayes', accuracy: 88.42, f1: 79.63, active: true,  desc: 'Probabilistic classifier using Bayes theorem' },
-  { name: 'Logistic Reg', accuracy: 87.37, f1: 78.57, active: false, desc: 'Linear boundary classifier' },
-  { name: 'KNN',          accuracy: 78.95, f1: 64.29, active: false, desc: 'k-Nearest Neighbors (k=5)' },
-]
 
 function DetailRow({ label, value }) {
   return (
@@ -27,7 +24,8 @@ function DetailRow({ label, value }) {
 
 function ConfidenceRing({ value }) {
   const pct = Math.round((value || 0) * 100)
-  const r = 54, circ = 2 * Math.PI * r
+  const r = 54
+  const circ = 2 * Math.PI * r
   const offset = circ - (pct / 100) * circ
   const color = pct >= 75 ? '#10b981' : pct >= 55 ? '#f59e0b' : '#f43f5e'
   return (
@@ -42,12 +40,10 @@ function ConfidenceRing({ value }) {
           transform="rotate(-90 70 70)"
           style={{ transition: 'stroke-dashoffset 1.2s ease, stroke .4s' }}
         />
-        <text x="70" y="64" textAnchor="middle" fill={color}
-          fontSize="22" fontWeight="800" fontFamily="Inter">
+        <text x="70" y="64" textAnchor="middle" fill={color} fontSize="22" fontWeight="800" fontFamily="Inter">
           {pct}%
         </text>
-        <text x="70" y="82" textAnchor="middle" fill="rgba(255,255,255,.45)"
-          fontSize="11" fontFamily="Inter">
+        <text x="70" y="82" textAnchor="middle" fill="rgba(255,255,255,.45)" fontSize="11" fontFamily="Inter">
           confidence
         </text>
       </svg>
@@ -57,54 +53,87 @@ function ConfidenceRing({ value }) {
 
 export default function ResultPage() {
   const { id } = useParams()
-  const [app, setApp]       = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [animIn, setAnimIn]   = useState(false)
-
-  useEffect(() => {
-    api.get(`/loans/${id}`)
-      .then(({ data }) => { setApp(data.data); setTimeout(() => setAnimIn(true), 100) })
-      .catch(() => {})
-      .finally(() => setLoading(false))
+  const fetchResult = useCallback(async () => {
+    const [appRes, modelInfo] = await Promise.all([
+      api.get(`/loans/${id}`),
+      fetchModelMetadata(),
+    ])
+    return { app: appRes.data?.data || null, modelInfo }
   }, [id])
 
-  if (loading) return <div className="page-loader"><span className="spinner" /></div>
-  if (!app)    return <div className="result-page"><p style={{ color: 'var(--text-muted)' }}>Application not found.</p></div>
+  const { data, loading, error, reload } = useAsyncData(fetchResult, { app: null, modelInfo: null })
+  const app = data?.app || null
+  const modelInfo = data?.modelInfo || null
 
-  const status     = app.status
+  if (loading) {
+    return (
+      <div className="result-page anim-in">
+        <SkeletonBox width={160} height={22} style={{ marginBottom: 18 }} />
+        <SkeletonCards count={2} />
+      </div>
+    )
+  }
+
+  if (error || !app) {
+    return (
+      <div className="result-page anim-in">
+        <Link to="/history" className="back-link"><ArrowLeft size={15} /> Back to History</Link>
+        <ErrorState title="Result Unavailable" message={error || 'Application not found.'} onRetry={() => reload(false)} />
+      </div>
+    )
+  }
+
+  const status = app.status
   const isApproved = status === 'approved'
   const isRejected = status === 'rejected'
   const DecisionIcon = isApproved ? CheckCircle2 : isRejected ? XCircle : Clock
 
   return (
-    <div className={`result-page ${animIn ? 'anim-in' : ''}`}>
-      <Link to="/history" className="back-link">
-        <ArrowLeft size={15} /> Back to History
-      </Link>
+    <div className="result-page anim-in">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+        <Link to="/history" className="back-link" style={{ marginBottom: 0 }}>
+          <ArrowLeft size={15} /> Back to History
+        </Link>
+        <Link to={`/applications/${app._id}`} className="cw-btn cw-btn-secondary" style={{ padding: '8px 14px', fontSize: '0.8rem' }}>
+          <FileText size={14} /> Full Application Details
+        </Link>
+      </div>
 
       <div className="result-grid">
-
-        {/* ── LEFT: Decision + Explainability ── */}
         <div className="result-left">
-
-          {/* Decision Card */}
-          <div className={`decision-card ${status}`}>
+          <div className={`decision-card ${isApproved ? 'approved' : isRejected ? 'rejected' : 'pending'}`}>
             <div className="dec-header">
               <div className="dec-icon-wrap">
                 <DecisionIcon size={32} strokeWidth={1.8} />
               </div>
               <div>
-                <p className="dec-eyebrow"><Cpu size={12} /> Decision</p>
+                <p className="dec-eyebrow"><Cpu size={12} /> Application Status &amp; ML Assessment</p>
                 <h2 className="dec-title">
-                  {isApproved ? 'Loan Approved' : isRejected ? 'Loan Rejected' : 'Under Review'}
+                  {isApproved ? 'Application Approved' : isRejected ? 'Application Rejected' : 'Pending Underwriting Review'}
                 </h2>
-                <p className="dec-model-tag">Naive Bayes · 88.4% accuracy</p>
+                <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <StatusBadge status={app.status} />
+                  {app.riskLevel && (
+                    <span className="badge badge-blue">{app.riskLevel}</span>
+                  )}
+                  {app.prediction && (
+                    <span className="badge badge-gray">ML Rec: {app.prediction}</span>
+                  )}
+                </div>
+                {modelInfo?.best_model && (
+                  <p className="dec-model-tag">
+                    Model: {modelInfo.best_model}{app.modelVersion || modelInfo.model_version ? ` · v${app.modelVersion || modelInfo.model_version}` : ''}
+                  </p>
+                )}
               </div>
             </div>
 
-            <ConfidenceRing value={app.confidence} />
+            {app.confidence != null && <ConfidenceRing value={app.confidence} />}
 
-            {/* Explainability */}
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              ML risk predictions are decision-support assessments only and do not constitute an automated lending decision.
+            </p>
+
             {app.reasons?.length > 0 && (
               <div className="xai-block positive">
                 <p className="xai-title"><TrendingUp size={14} /> Positive Factors</p>
@@ -113,6 +142,7 @@ export default function ResultPage() {
                 </ul>
               </div>
             )}
+
             {app.riskFactors?.length > 0 && (
               <div className="xai-block risk">
                 <p className="xai-title"><TrendingDown size={14} /> Risk Factors</p>
@@ -123,86 +153,59 @@ export default function ResultPage() {
             )}
           </div>
 
-          {/* ML Models Comparison */}
           <div className="ml-showcase">
             <div className="ml-showcase-header">
               <Brain size={16} style={{ color: 'var(--brand-light)' }} />
-              <span>ML Models Performance</span>
-              <span className="ml-showcase-badge">Trained on 1,000 samples</span>
+              <span>Model Telemetry</span>
+              <span className="ml-showcase-badge">{modelInfo?.model_version || 'Local Scikit-learn'}</span>
             </div>
-            <div className="ml-models-list">
-              {ML_MODELS.map((m) => (
-                <div key={m.name} className={`ml-model-row ${m.active ? 'active' : ''}`}>
-                  <div className="ml-model-info">
-                    <span className="ml-model-name">{m.name}</span>
-                    {m.active && <span className="ml-active-chip"><Zap size={10} /> Active</span>}
-                    <span className="ml-model-desc">{m.desc}</span>
-                  </div>
-                  <div className="ml-model-metrics">
-                    <div className="ml-metric">
-                      <span className="ml-metric-val">{m.accuracy}%</span>
-                      <span className="ml-metric-key">Accuracy</span>
-                    </div>
-                    <div className="ml-metric">
-                      <span className="ml-metric-val">{m.f1}%</span>
-                      <span className="ml-metric-key">F1 Score</span>
-                    </div>
-                  </div>
-                  <div className="ml-bar-wrap">
-                    <div className="ml-bar" style={{ width: `${m.accuracy}%` }} />
-                  </div>
+            {modelInfo?.metrics ? (
+              <div className="ml-model-metrics" style={{ marginBottom: 0 }}>
+                <div className="ml-metric">
+                  <span className="ml-metric-val">{(modelInfo.metrics.f1_score * 100).toFixed(1)}%</span>
+                  <span className="ml-metric-key">F1 Score</span>
                 </div>
-              ))}
-            </div>
-            <div className="ml-pipeline">
-              <BarChart3 size={13} />
-              <span>Pipeline: Data → Label Encode → StandardScale → GaussianNB → Predict</span>
-            </div>
+                {modelInfo.metrics.roc_auc != null && (
+                  <div className="ml-metric">
+                    <span className="ml-metric-val">{(modelInfo.metrics.roc_auc * 100).toFixed(1)}%</span>
+                    <span className="ml-metric-key">ROC-AUC</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                Model performance metrics load dynamically from `/model-info` when connected.
+              </p>
+            )}
           </div>
         </div>
 
-        {/* ── RIGHT: Application Details ── */}
         <div className="details-panel">
           <div className="details-panel-header">
             <Shield size={16} style={{ color: 'var(--brand-light)' }} />
-            <h3>Application Details</h3>
-          </div>
-
-          <div className="details-section">
-            <p className="details-heading">Personal</p>
-            <DetailRow label="Age"            value={`${app.age} years`} />
-            <DetailRow label="Gender"         value={app.gender} />
-            <DetailRow label="Marital Status" value={app.maritalStatus} />
-            <DetailRow label="Dependents"     value={app.dependents} />
-            <DetailRow label="Education"      value={app.educationLevel} />
-            <DetailRow label="Property Area"  value={app.propertyArea} />
-          </div>
-
-          <div className="details-section">
-            <p className="details-heading">Employment & Income</p>
-            <DetailRow label="Employment"     value={app.employmentStatus} />
-            <DetailRow label="Employer Type"  value={app.employerCategory} />
-            <DetailRow label="Monthly Income" value={`${INR(app.income)}/mo`} />
-            <DetailRow label="Co-Applicant"   value={`${INR(app.coApplicantIncome)}/mo`} />
-            <DetailRow label="Savings"        value={INR(app.savings)} />
-            <DetailRow label="Collateral"     value={INR(app.collateralValue)} />
+            <h3>Application Summary</h3>
           </div>
 
           <div className="details-section">
             <p className="details-heading">Financial Profile</p>
-            <DetailRow label="Credit Score"   value={app.creditScore} />
+            <DetailRow label="Monthly Income" value={`${formatINR(app.income)}/mo`} />
+            <DetailRow label="Co-Applicant" value={`${formatINR(app.coApplicantIncome)}/mo`} />
+            <DetailRow label="Savings" value={formatINR(app.savings)} />
+            <DetailRow label="Collateral" value={formatINR(app.collateralValue)} />
+            <DetailRow label="Credit Score" value={app.creditScore} />
             <DetailRow label="Existing Loans" value={app.existingLoans} />
-            <DetailRow label="DTI Ratio"      value={`${(app.dtiRatio * 100).toFixed(1)}%`} />
+            <DetailRow label="DTI Ratio" value={app.dtiRatio != null ? `${(app.dtiRatio * 100).toFixed(1)}%` : '—'} />
           </div>
 
           <div className="details-section">
             <p className="details-heading">Loan Details</p>
-            <DetailRow label="Amount"    value={INR(app.loanAmount)} />
-            <DetailRow label="Term"      value={`${app.loanTerm} months`} />
-            <DetailRow label="Purpose"   value={app.loanPurpose} />
-            <DetailRow label="Applied"   value={new Date(app.createdAt).toLocaleDateString('en-IN')} />
-            {app.adminOverride && <DetailRow label="Override" value="Admin Reviewed" />}
-            {app.adminNote     && <DetailRow label="Admin Note" value={app.adminNote} />}
+            <DetailRow label="Amount" value={formatINR(app.loanAmount)} />
+            <DetailRow label="Term" value={`${app.loanTerm} months`} />
+            <DetailRow label="Purpose" value={app.loanPurpose} />
+            <DetailRow label="Employment" value={`${app.employmentStatus} (${app.employerCategory})`} />
+            <DetailRow label="Applied" value={new Date(app.createdAt).toLocaleDateString('en-IN')} />
+            {app.adminOverride && <DetailRow label="Review" value="Admin Reviewed" />}
+            {app.adminNote && <DetailRow label="Admin Note" value={app.adminNote} />}
           </div>
         </div>
       </div>

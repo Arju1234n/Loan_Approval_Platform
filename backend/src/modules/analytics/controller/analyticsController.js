@@ -1,11 +1,19 @@
-const { getAnalytics } = require('../service/analyticsService');
+const { getAnalytics, getModelInfo } = require('../service/analyticsService');
 
-const analytics = async (req, res) => {
+const analytics = async (_req, res, next) => {
   try {
     res.json({ success: true, data: await getAnalytics() });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    next(err);
   }
 };
 
-module.exports = { analytics };
+const modelInfo = async (_req, res, next) => {
+  try {
+    res.json({ success: true, data: await getModelInfo() });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { analytics, modelInfo };
