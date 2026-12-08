@@ -32,9 +32,8 @@ COPY src ./src
 COPY ml ./ml
 COPY seed.js ./seed.js
 
-# Guarantee trained Scikit-learn model artifacts are present even if not pre-generated
-RUN test -f ./ml/models/loan_pipeline.pkl -a -f ./ml/models/feature_columns.pkl \
-    || (cd ./ml && /opt/venv/bin/python3 -m training.train)
+# Train/refresh Scikit-learn model artifacts inside the exact container Python runtime
+RUN cd ./ml && /opt/venv/bin/python3 -m training.train
 
 # Ensure default upload directory exists cleanly (overridden when Railway Persistent Volume is mounted)
 RUN mkdir -p /app/uploads
