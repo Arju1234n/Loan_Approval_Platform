@@ -48,8 +48,8 @@ jobs:
 
       - name: Run Backend Jest + Embedded ML Pytest suites
         run: |
-          cd backend && npm run test:coverage
-          cd backend && npm run test:ml
+          (cd backend && npm run test:coverage)
+          (cd backend && npm run test:ml)
         env:
           NODE_ENV: test
           JWT_SECRET: ci-test-jwt-secret-creditwise
