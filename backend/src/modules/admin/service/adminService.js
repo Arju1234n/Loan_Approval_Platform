@@ -215,7 +215,7 @@ const overrideDecision = async ({ admin, applicationId, status, adminNote }) => 
       : status === 'info_requested' ? 'info_requested'
       : 'review';
 
-    await sendLoanEmail({
+    sendLoanEmail({
       to: application.userId.email,
       type: emailType,
       name: application.userId.name,
