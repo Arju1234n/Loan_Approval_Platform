@@ -1,0 +1,167 @@
+/* CreditWise Enterprise Fintech Design System Tokens
+ * Cohesive visual system shared across Customer Banking Portal and Admin Operations Console.
+ */
+
+:root {
+  /* Typography */
+  --cw-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --cw-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cw-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --cw-text-xs: 0.75rem;      /* 12px */
+  --cw-text-sm: 0.875rem;     /* 14px */
+  --cw-text-base: 0.9375rem;  /* 15px */
+  --cw-text-lg: 1.0625rem;    /* 17px */
+  --cw-text-xl: 1.25rem;      /* 20px */
+  --cw-text-2xl: 1.5rem;      /* 24px */
+  --cw-text-3xl: 1.875rem;    /* 30px */
+  --cw-text-4xl: 2.75rem;     /* 44px */
+
+  /* Spacing Scale (4px base) */
+  --cw-space-1: 4px;
+  --cw-space-2: 8px;
+  --cw-space-3: 12px;
+  --cw-space-4: 16px;
+  --cw-space-5: 20px;
+  --cw-space-6: 24px;
+  --cw-space-8: 32px;
+  --cw-space-10: 40px;
+  --cw-space-12: 48px;
+
+  /* Radii (12px - 16px enterprise card standard) */
+  --cw-radius-xs: 6px;
+  --cw-radius-sm: 8px;
+  --cw-radius-md: 12px;
+  --cw-radius-lg: 14px;
+  --cw-radius-xl: 16px;
+  --cw-radius-full: 9999px;
+
+  /* Exact Fintech Color Palette */
+  --cw-navy: #101828;          /* Primary Ink / Institutional Dark */
+  --cw-navy-900: #0C111D;
+  --cw-navy-800: #1D2939;
+  --cw-secondary: #344054;     /* Secondary Charcoal */
+  --cw-slate: #475467;
+  --cw-blue: #2563EB;          /* Accent Interactive Blue */
+  --cw-blue-hover: #1D4ED8;
+  --cw-blue-soft: #EFF6FF;
+  --cw-blue-border: #BFDBFE;
+
+  --cw-bg: #F8FAFC;            /* App Background */
+  --cw-bg-subtle: #F1F5F9;
+  --cw-surface: #FFFFFF;       /* Card Surface */
+  --cw-surface-muted: #F9FAFB;
+  --cw-surface-hover: #F2F4F7;
+
+  --cw-border: #E4E7EC;        /* Structural Border */
+  --cw-border-subtle: #F2F4F7;
+  --cw-border-strong: #D0D5DD;
+
+  --cw-heading: #101828;
+  --cw-text: #344054;
+  --cw-text-secondary: #475467;
+  --cw-text-muted: #667085;
+
+  --cw-primary: #2563EB;
+  --cw-primary-hover: #1D4ED8;
+  --cw-primary-soft: #EFF6FF;
+  --cw-primary-border: #BFDBFE;
+  --cw-accent: #2563EB;
+
+  /* Semantic Status Colors */
+  --cw-success-solid: #12B76A;
+  --cw-success: #027A48;
+  --cw-success-bg: #ECFDF3;
+  --cw-success-border: #ABEFC6;
+
+  --cw-warn-solid: #F79009;
+  --cw-warn: #B54708;
+  --cw-warn-bg: #FFFAEB;
+  --cw-warn-border: #FEDF89;
+
+  --cw-danger-solid: #F04438;
+  --cw-danger: #B42318;
+  --cw-danger-bg: #FEF3F2;
+  --cw-danger-border: #FECDCA;
+
+  --cw-info-solid: #2563EB;
+  --cw-info: #175CD3;
+  --cw-info-bg: #EFF8FF;
+  --cw-info-border: #B2DDFF;
+
+  /* Admin Operations Dark Sidebar */
+  --cw-ops-sidebar-bg: #101828;
+  --cw-ops-sidebar-surface: #1D2939;
+  --cw-ops-sidebar-border: rgba(255, 255, 255, 0.08);
+  --cw-ops-sidebar-text: #D0D5DD;
+  --cw-ops-sidebar-muted: #98A2B3;
+  --cw-ops-sidebar-active: #2563EB;
+
+  /* Layered Fintech Elevation */
+  --cw-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --cw-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.03);
+  --cw-shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.07), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+  --cw-shadow-lg: 0 16px 32px -6px rgba(16, 24, 40, 0.12), 0 6px 12px -4px rgba(16, 24, 40, 0.05);
+
+  /* Focus Ring */
+  --cw-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  /* Shell Metrics */
+  --cw-sidebar-w: 264px;
+  --cw-sidebar-collapsed-w: 76px;
+  --cw-topbar-h: 64px;
+  --cw-container-max: 1240px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  min-height: 100vh;
+  background: var(--cw-bg);
+  color: var(--cw-text);
+  font-family: var(--cw-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cw-primary);
+  outline-offset: 2px;
+  box-shadow: var(--cw-focus-ring);
+}
+
+.cw-mono {
+  font-family: var(--cw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

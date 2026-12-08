@@ -2,37 +2,20 @@
 
 ```mermaid
 flowchart LR
-  User["React User (:5173)"] --> Web["Vite / Nginx Web App"]
-  Admin["React Admin (:5173)"] --> Web
-  Web -->|"Proxy /api -> :5000"| API["Express API (:5000)"]
-  API --> Auth["Auth Module"]
-  API --> Loan["Loan Module"]
-  API --> AdminModule["Admin Module"]
-  API --> Analytics["Analytics Module"]
-  API --> Notification["Notification Module"]
-  Loan --> MLClient["ML Service Client"]
-  MLClient -->|"HTTP :8000"| ML["FastAPI ML Engine (:8000)"]
-  ML --> Model["Scikit-learn Artifacts"]
+  Customer["Customer Frontend (frontend/, :5173)"] -->|"Proxy /api -> :5000"| API["Centralized Express 5 API (backend/, :5000)"]
+  Admin["Admin Dashboard (admin/, :5174)"] -->|"Proxy /api -> :5000"| API
+  API --> Auth["Auth & Customers Module"]
+  API --> Loan["Loans, Applications & Document Upload"]
+  API --> AdminMod["Admin, Underwriting & Immutable Audit Logs"]
+  API --> Analytics["Analytics, Fairness & System Telemetry"]
+  API --> MLBridge["Modular ML Client (backend/ml/ml_bridge.py)"]
+  MLBridge --> Model["Calibrated Random Forest v2.0.0 Artifacts"]
   API --> Mongo["MongoDB (:27017 / Atlas)"]
   API --> Mail["Nodemailer SMTP"]
 ```
 
-## Service Boundaries
+## Module Boundaries
 
-1. **Frontend (`frontend/`, port `5173`)**: React 19 + Vite SPA organized by domain `features/` (`auth`, `dashboard`, `loan`, `admin`, `analytics`, `profile`), shared `components/`, `layouts/`, `routes/`, `hooks/`, `services/`, and `utils/`. In local development, Vite proxies `/api/*` to `http://localhost:5000` (or `http://backend:5000` inside Docker Compose).
-2. **Backend (`backend/`, port `5000`)**: Node.js + Express REST API organized into `config/` (`env.js`, `db.js`), `middleware/`, `services/` (`mlServiceClient.js`), `utils/`, and domain `modules/`. Startup validates environment configuration via `validateEnv()` before connecting to MongoDB.
-3. **ML Service (`ml-service/`, port `8000`)**: Local Python FastAPI + Scikit-learn inference and training microservice organized into `api/`, `schemas/`, `services/` (`config.py`), `training/`, `preprocessing/`, `prediction/`, `models/`, `dataset/`, and `tests/`. No external AI/LLM APIs are used.
-
-## Backend Flow
-
-Routes call validation middleware, controllers, services, repositories, and then MongoDB. External service calls (such as FastAPI inference) are isolated under `src/services/`.
-
-## ML Flow
-
-The FastAPI service resolves runtime paths via `services/config.py`, validates payloads via `schemas/prediction.py`, loads serialized Scikit-learn artifacts, scales features, runs prediction, and returns risk/explainability metadata.
-
-## Local Development & Containerization
-
-- **Local bare-metal**: Run ML Engine (`:8000`), Express API (`:5000`), and Vite (`:5173`).
-- **Docker Compose**: `docker-compose.yml` orchestrates `mongodb`, `ml-service`, `backend`, and `frontend` with service healthchecks and a shared bridge network.
-- **Preserved PaaS configs**: Existing `render.yaml` and `frontend/vercel.json` remain intact alongside Docker setup.
+1. **Customer Frontend (`frontend/`, port `5173`)**: Self-contained React 19 + Vite application with `cw_customer_token` session isolation, shared design tokens (`src/shared/`), split-screen auth, 4-step loan wizard, live DTI/EMI preview, status tracking, and document submission.
+2. **Admin Dashboard (`admin/`, port `5174`)**: Self-contained React 19 + Vite + Recharts banking operations console with collapsible sidebar, executive analytics, underwriting dossier inspection, applicant management, immutable audit logs, and system health/settings.
+3. **Backend API (`backend/`, port `5000`)**: Centralized Node.js + Express 5 REST API (`/api/v1/*` and backwards-compatible `/api/*` aliases) with embedded modular Scikit-learn ML inference (`backend/ml/`), MongoDB/Mongoose persistence, JWT RBAC, and server-authoritative financial calculations.

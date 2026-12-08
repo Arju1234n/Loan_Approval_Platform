@@ -1,0 +1,48 @@
+{
+  "USER_ROLES": {
+    "CUSTOMER": "user",
+    "ADMIN": "admin"
+  },
+  "APPLICATION_STATUSES": [
+    "pending",
+    "pending_review",
+    "under_review",
+    "info_requested",
+    "approved",
+    "rejected"
+  ],
+  "ADMIN_DECISION_STATUSES": [
+    "approved",
+    "rejected",
+    "under_review",
+    "info_requested"
+  ],
+  "RISK_LEVELS": [
+    "Low Risk",
+    "Moderate Risk",
+    "High Risk",
+    "Pending Assessment"
+  ],
+  "AUDIT_ACTIONS": [
+    "ADMIN_DECISION",
+    "OVERRIDE_DECISION",
+    "USER_STATUS_UPDATED",
+    "SETTINGS_UPDATED",
+    "ANALYTICS_EXPORTED"
+  ],
+  "EMPLOYMENT_STATUSES": ["Salaried", "Self-employed", "Contract", "Unemployed"],
+  "EDUCATION_LEVELS": ["Graduate", "Not Graduate"],
+  "MARITAL_STATUSES": ["Married", "Single"],
+  "GENDERS": ["Male", "Female"],
+  "EMPLOYER_CATEGORIES": ["Private", "Government", "MNC", "Business", "Unemployed"],
+  "LOAN_PURPOSES": ["Home", "Car", "Education", "Business", "Personal"],
+  "PROPERTY_AREAS": ["Urban", "Semiurban", "Rural"],
+  "DOCUMENT_TYPES": [
+    "identity_proof",
+    "income_proof",
+    "bank_statement",
+    "employment_letter",
+    "collateral_document",
+    "other"
+  ]
+}

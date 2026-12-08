@@ -17,4 +17,19 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required.'),
 ];
 
-module.exports = { registerValidation, loginValidation };
+const forgotPasswordValidation = [
+  body('email').isEmail().withMessage('Valid email is required.').normalizeEmail(),
+];
+
+const resetPasswordValidation = [
+  body('token').trim().notEmpty().withMessage('Reset token is required.'),
+  body('password')
+    .isLength({ min: 6, max: 128 }).withMessage('Password must be between 6 and 128 characters.'),
+];
+
+module.exports = {
+  registerValidation,
+  loginValidation,
+  forgotPasswordValidation,
+  resetPasswordValidation,
+};

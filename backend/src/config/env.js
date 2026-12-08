@@ -10,19 +10,26 @@ const INSECURE_PLACEHOLDERS = new Set([
   'changeme',
 ]);
 
+function normalizeOrigin(origin) {
+  return String(origin || '').trim().replace(/\/+$/, '');
+}
+
 function getEnvConfig() {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const port = Number(process.env.PORT) || 5000;
   const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || '';
   const jwtSecret = process.env.JWT_SECRET || (nodeEnv === 'production' ? '' : 'dev-secret');
   const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '7d';
-  const mlServiceUrl = process.env.ML_SERVICE_URL || process.env.ML_ENGINE_URL || 'http://localhost:8000';
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const mlServiceUrl = (process.env.ML_SERVICE_URL || process.env.ML_ENGINE_URL || 'embedded').trim();
+  const clientUrl = normalizeOrigin(process.env.CLIENT_URL || 'http://localhost:5173');
+  const adminClientUrl = normalizeOrigin(process.env.ADMIN_CLIENT_URL || process.env.ADMIN_URL || 'http://localhost:5174');
+  const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads'));
   const rawAllowedOrigins = process.env.ALLOWED_ORIGINS || '';
   const allowedOrigins = [
     clientUrl,
-    ...rawAllowedOrigins.split(',').map((o) => o.trim()).filter(Boolean),
-  ];
+    adminClientUrl,
+    ...rawAllowedOrigins.split(',').map(normalizeOrigin).filter(Boolean),
+  ].filter(Boolean);
 
   return {
     nodeEnv,
@@ -32,6 +39,8 @@ function getEnvConfig() {
     jwtExpiresIn,
     mlServiceUrl: mlServiceUrl.replace(/\/+$/, ''),
     clientUrl,
+    adminClientUrl,
+    uploadDir,
     allowedOrigins: Array.from(new Set(allowedOrigins)),
     email: {
       host: process.env.EMAIL_HOST || '',
@@ -65,10 +74,12 @@ function validateEnv({ requireMongo = true } = {}) {
     warnings.push('JWT_SECRET is not set; using development fallback secret.');
   }
 
-  try {
-    new URL(cfg.mlServiceUrl);
-  } catch {
-    errors.push(`Invalid ML_SERVICE_URL / ML_ENGINE_URL: "${cfg.mlServiceUrl}".`);
+  if (cfg.mlServiceUrl && cfg.mlServiceUrl !== 'embedded') {
+    try {
+      new URL(cfg.mlServiceUrl);
+    } catch {
+      errors.push(`Invalid ML_SERVICE_URL / ML_ENGINE_URL: "${cfg.mlServiceUrl}".`);
+    }
   }
 
   if (warnings.length > 0 && cfg.nodeEnv !== 'test') {

@@ -2,7 +2,15 @@ node_modules
 .env
 .env.*
 !.env.example
-.git
-*.log
+uploads
 coverage
+.pytest_cache
+.coverage
+ml/.pytest_cache
+ml/.coverage
+ml/__pycache__
+**/__pycache__
 tests
+ml/tests
+*.log
+.DS_Store

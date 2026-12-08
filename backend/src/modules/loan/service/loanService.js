@@ -1,9 +1,11 @@
 const AppError = require('../../../utils/AppError');
 const { calculateAuthoritativeDTI } = require('../../../utils/finance');
 const { predictLoanRisk } = require('../../../services/mlServiceClient');
+const { persistValidatedDocument, resolveSafeUploadPath } = require('../../../middleware/upload');
 const {
   createApplication,
   createPredictionResult,
+  findPredictionByApplicationId,
   findApplicationsByUser,
   findRawApplicationById,
   findByIdempotencyKey,
@@ -19,14 +21,6 @@ function deriveRiskLevel(prediction, confidence) {
   return 'Moderate Risk';
 }
 
-/**
- * Submit a new loan application:
- * - Reject duplicate / replayed submissions
- * - Compute authoritative DTI on server (ignoring client dtiRatio)
- * - Request ML risk assessment (decision support only)
- * - Persist in pending_review status
- * - Create in-app notification and trigger submission email
- */
 const submitApplication = async (userId, userEmail, userName, body, idempotencyKey = null) => {
   const {
     income, coApplicantIncome = 0, employmentStatus, age, maritalStatus,
@@ -49,7 +43,6 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
     }
   }
 
-  // Server-authoritative DTI calculation (never trust client dtiRatio)
   const computedDti = calculateAuthoritativeDTI({
     income,
     coApplicantIncome,
@@ -58,11 +51,12 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
     loanTerm,
   });
 
-  // 1. Call ML Engine (decision support)
   let prediction = null;
   let confidence = null;
+  let approvalProbability = null;
   let reasons = [];
   let riskFactors = [];
+  let topFeatureImportances = [];
   let modelVersion = null;
   let riskLevel = 'Pending Assessment';
   let mlStatus = 'completed';
@@ -94,10 +88,12 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
 
     prediction = data.prediction || null;
     confidence = typeof data.confidence === 'number' ? data.confidence : null;
+    approvalProbability = typeof data.approval_probability === 'number' ? data.approval_probability : null;
     reasons = data.reasons || [];
     riskFactors = data.risk_factors || [];
+    topFeatureImportances = Array.isArray(data.top_feature_importances) ? data.top_feature_importances : [];
     modelVersion = data.model_version || data.model_used || null;
-    riskLevel = data.risk_level || deriveRiskLevel(prediction, confidence);
+    riskLevel = data.risk_level || data.risk_class || deriveRiskLevel(prediction, confidence);
     mlResponse = data;
   } catch (err) {
     mlStatus = 'unavailable';
@@ -106,7 +102,6 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
     }
   }
 
-  // 2. Always persist in pending_review status — ML never auto-approves or auto-rejects.
   const application = await createApplication({
     userId,
     income,
@@ -130,11 +125,13 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
     propertyArea,
     prediction,
     confidence,
+    approvalProbability,
     riskLevel,
     modelVersion,
     mlStatus,
     reasons,
     riskFactors,
+    topFeatureImportances,
     status: 'pending_review',
     ...(normalizedKey ? { idempotencyKey: normalizedKey } : {}),
   });
@@ -152,7 +149,6 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
     });
   }
 
-  // 3. Record in-app notification + send submission email (non-blocking)
   const appCode = application._id.toString().slice(-8).toUpperCase();
   createNotification({
     userId,
@@ -180,14 +176,8 @@ const submitApplication = async (userId, userEmail, userName, body, idempotencyK
   return application;
 };
 
-/**
- * Get all applications for a specific user.
- */
 const getUserApplications = async (userId) => findApplicationsByUser(userId);
 
-/**
- * Get a single application by ID with explicit IDOR protection.
- */
 const getApplicationById = async (appId, userId, isAdmin = false) => {
   const application = await findRawApplicationById(appId);
   if (!application) {
@@ -200,9 +190,6 @@ const getApplicationById = async (appId, userId, isAdmin = false) => {
   return application;
 };
 
-/**
- * Applicant responds to an admin's request for additional information.
- */
 const respondToApplicationInfoRequest = async (appId, userId, applicantResponse) => {
   const application = await findRawApplicationById(appId);
   if (!application) {
@@ -232,9 +219,44 @@ const respondToApplicationInfoRequest = async (appId, userId, applicantResponse)
   return application;
 };
 
+const attachDocumentToApplication = async ({ appId, userId, docType = 'other', file }) => {
+  const application = await findRawApplicationById(appId);
+  if (!application) {
+    throw new AppError('Application not found.', 404, 'NOT_FOUND');
+  }
+  const ownerId = application.userId?._id ? application.userId._id.toString() : application.userId?.toString();
+  if (ownerId !== userId.toString()) {
+    throw new AppError('Not authorized to upload documents to this application.', 403, 'FORBIDDEN');
+  }
+
+  const persisted = persistValidatedDocument(file);
+  application.documents.push({
+    docType: String(docType || 'other').trim().slice(0, 50),
+    ...persisted,
+    uploadedBy: userId,
+    uploadedAt: new Date(),
+  });
+  await application.save();
+
+  return application.documents[application.documents.length - 1];
+};
+
+const getApplicationDocument = async ({ appId, docId, userId, isAdmin = false }) => {
+  const application = await getApplicationById(appId, userId, isAdmin);
+  const doc = application.documents.id(docId);
+  if (!doc) {
+    throw new AppError('Document not found.', 404, 'NOT_FOUND');
+  }
+  const filePath = resolveSafeUploadPath(doc.storedName);
+  return { doc, filePath };
+};
+
 module.exports = {
   submitApplication,
   getUserApplications,
   getApplicationById,
   respondToApplicationInfoRequest,
+  attachDocumentToApplication,
+  getApplicationDocument,
+  findPredictionByApplicationId,
 };

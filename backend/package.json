@@ -1,18 +1,17 @@
 {
-  "name": "api",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "creditwise-backend",
+  "version": "2.0.0",
+  "description": "CreditWise Centralized Express 5 API with Modular Scikit-learn ML Inference",
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "seed": "node seed.js",
     "test": "NODE_ENV=test jest --runInBand",
     "test:coverage": "NODE_ENV=test jest --runInBand --coverage",
+    "test:ml": "cd ml && python3 -m pytest -v --cov=api --cov=preprocessing --cov=services --cov=schemas --cov=training --cov-report=term-missing",
     "syntax": "node --check src/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "axios": "^1.17.0",
@@ -26,6 +25,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.0",
     "morgan": "^1.11.0",
+    "multer": "^2.0.0",
     "nodemailer": "^8.0.11",
     "uuid": "^14.0.0"
   },

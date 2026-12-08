@@ -1,27 +1,15 @@
-/**
- * wakeup.js — Pre-warms the Render backend on app load.
- *
- * Render free-tier services sleep after 15 min of inactivity.
- * Cold starts take 30-60 seconds. This module fires a /health ping
- * as early as possible so the backend is awake by the time the user
- * hits "Sign In" or "Create Account".
- */
+import { resolveCustomerApiBase } from './api'
 
 let wakeupPromise = null
 
 export function wakeupBackend() {
-  if (wakeupPromise) return wakeupPromise // singleton — only ping once
-
-  wakeupPromise = fetch('/api/health', {
+  if (wakeupPromise) return wakeupPromise
+  const base = resolveCustomerApiBase()
+  wakeupPromise = fetch(`${base}/api/v1/system/health`, {
     method: 'GET',
-    signal: AbortSignal.timeout(65_000), // 65s — longer than Render cold start
+    signal: AbortSignal.timeout(15_000),
   })
-    .then(r => r.ok)
-    .catch(() => false) // ignore errors — this is best-effort
-
-  return wakeupPromise
-}
-
-export function isBackendWarm() {
+    .then((r) => r.ok)
+    .catch(() => false)
   return wakeupPromise
 }

@@ -1,4 +1,4 @@
-const { getAnalytics, getModelInfo } = require('../service/analyticsService');
+const { getAnalytics, getModelInfo, exportAnalyticsReport } = require('../service/analyticsService');
 
 const analytics = async (_req, res, next) => {
   try {
@@ -16,4 +16,16 @@ const modelInfo = async (_req, res, next) => {
   }
 };
 
-module.exports = { analytics, modelInfo };
+const exportReport = async (req, res, next) => {
+  try {
+    const format = req.query.format === 'csv' ? 'csv' : 'json';
+    const result = await exportAnalyticsReport({ admin: req.user, format });
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    res.send(result.body);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { analytics, modelInfo, exportReport };

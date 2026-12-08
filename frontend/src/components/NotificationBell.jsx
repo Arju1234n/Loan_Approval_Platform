@@ -1,160 +1,111 @@
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Bell, CheckCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Bell, ArrowRight } from 'lucide-react'
+import { ENDPOINTS } from '../shared/contracts'
+import { formatDateTime } from '../shared/utils'
 import api from '../services/api'
 
 export default function NotificationBell() {
-  const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [items, setItems] = useState([])
-  const panelRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef(null)
 
   useEffect(() => {
     let active = true
-    api.get('/notifications/my')
+    api.get(ENDPOINTS.CUSTOMERS.NOTIFICATIONS)
       .then(({ data }) => {
-        if (active) setItems(data?.data || [])
+        if (!active) return
+        setUnreadCount(data.unreadCount || 0)
+        setItems((data.data || []).slice(0, 4))
       })
       .catch(() => {})
     return () => { active = false }
   }, [])
 
   useEffect(() => {
-    const onDocClick = (e) => {
-      if (panelRef.current && !panelRef.current.contains(e.target)) {
+    if (!open) return undefined
+    const handleClickOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
         setOpen(false)
       }
     }
-    document.addEventListener('mousedown', onDocClick)
-    return () => document.removeEventListener('mousedown', onDocClick)
-  }, [])
-
-  const unreadCount = items.filter((n) => !n.read).length
-
-  const markAllRead = async () => {
-    try {
-      await api.patch('/notifications/read-all')
-    } catch {
-      // Ignore if offline
-    }
-    setItems((prev) => prev.map((n) => ({ ...n, read: true })))
-  }
-
-  const handleNotificationClick = async (notification) => {
-    const id = notification._id || notification.id
-    if (!notification.read && id) {
-      api.patch(`/notifications/${id}/read`).catch(() => {})
-      setItems((prev) => prev.map((n) => ((n._id || n.id) === id ? { ...n, read: true } : n)))
-    }
-    setOpen(false)
-    if (notification.applicationId) {
-      navigate(`/applications/${notification.applicationId}`)
-    }
-  }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [open])
 
   return (
-    <div ref={panelRef} style={{ position: 'relative' }}>
+    <div ref={wrapRef} style={{ position: 'relative' }}>
       <button
         type="button"
-        onClick={() => setOpen((p) => !p)}
-        aria-label="Notifications"
-        style={{
-          position: 'relative',
-          width: 38,
-          height: 38,
-          borderRadius: 'var(--radius)',
-          background: 'var(--surface-2)',
-          border: '1px solid var(--border)',
-          color: 'var(--text)',
-          display: 'grid',
-          placeItems: 'center',
-          cursor: 'pointer',
-        }}
+        className="cw-btn cw-btn-secondary cw-btn-sm"
+        aria-label={`Notifications (${unreadCount} unread)`}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((o) => !o)}
+        style={{ position: 'relative', padding: '7px 10px' }}
       >
         <Bell size={16} />
         {unreadCount > 0 && (
-          <span style={{
-            position: 'absolute',
-            top: -4,
-            right: -4,
-            minWidth: 17,
-            height: 17,
-            padding: '0 4px',
-            borderRadius: 99,
-            background: 'var(--brand)',
-            color: '#fff',
-            fontSize: 10,
-            fontWeight: 700,
-            display: 'grid',
-            placeItems: 'center',
-          }}>
-            {unreadCount}
+          <span
+            style={{
+              minWidth: 18,
+              height: 18,
+              padding: '0 5px',
+              borderRadius: 999,
+              background: 'var(--cw-primary)',
+              color: '#fff',
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              display: 'grid',
+              placeItems: 'center',
+            }}
+          >
+            {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div style={{
-          position: 'absolute',
-          right: 0,
-          top: 46,
-          width: 320,
-          maxWidth: 'calc(100vw - 32px)',
-          background: 'var(--bg-elevated)',
-          border: '1px solid var(--border-hover)',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-lg)',
-          padding: 14,
-          zIndex: 200,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--heading)' }}>Notifications</span>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={markAllRead}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 4,
-                  background: 'none', border: 'none', color: 'var(--brand-light)',
-                  fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer',
-                }}
-              >
-                <CheckCheck size={13} /> Mark read
-              </button>
-            )}
+        <div className="cw-popover" role="menu">
+          <div className="cw-row-between" style={{ padding: '6px 10px 10px', borderBottom: '1px solid var(--cw-border-subtle)' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--cw-heading)' }}>
+              Recent Notifications
+            </span>
+            <span className="cw-badge cw-badge-info">{unreadCount} unread</span>
           </div>
 
-          {items.length === 0 ? (
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '14px 4px', textAlign: 'center' }}>
-              No notifications yet. Decision updates appear here.
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 280, overflowY: 'auto' }}>
-              {items.slice(0, 8).map((n) => (
-                <button
-                  key={n._id || n.id}
-                  type="button"
-                  onClick={() => handleNotificationClick(n)}
-                  style={{
-                    textAlign: 'left',
-                    width: '100%',
-                    cursor: 'pointer',
-                    padding: '10px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: n.read ? 'var(--surface-1)' : 'rgba(99,102,241,.1)',
-                    border: '1px solid var(--border)',
-                  }}
-                >
-                  <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--heading)', marginBottom: 2 }}>
-                    {n.title || 'Application Update'}
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-                    {n.message}
-                  </p>
-                </button>
-              ))}
-            </div>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
+            {items.length === 0 ? (
+              <p className="cw-field-hint" style={{ padding: '14px 10px', textAlign: 'center' }}>
+                No notifications yet.
+              </p>
+            ) : items.map((n) => (
+              <Link
+                key={n._id}
+                to="/notifications"
+                onClick={() => setOpen(false)}
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  background: n.read ? 'transparent' : 'var(--cw-primary-soft)',
+                  display: 'block',
+                }}
+              >
+                <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--cw-heading)' }}>{n.title}</p>
+                <p className="cw-field-hint" style={{ marginTop: 2 }}>{formatDateTime(n.createdAt)}</p>
+              </Link>
+            ))}
+          </div>
+
+          <Link
+            to="/notifications"
+            onClick={() => setOpen(false)}
+            className="cw-btn cw-btn-ghost cw-btn-sm cw-btn-block"
+            style={{ marginTop: 6, borderTop: '1px solid var(--cw-border-subtle)', paddingTop: 10 }}
+          >
+            View All Notifications <ArrowRight size={13} />
+          </Link>
         </div>
       )}
     </div>

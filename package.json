@@ -1,26 +1,25 @@
 {
   "name": "creditwise-loan-approval-platform",
   "version": "2.0.0",
-  "description": "CreditWise Enterprise Smart Loan Approval & Credit Risk Assessment Platform",
+  "description": "CreditWise Smart Loan Approval & Credit Risk Assessment Platform",
   "private": true,
   "workspaces": [
-    "packages/*",
-    "apps/*",
-    "services/api",
-    "backend",
-    "frontend"
+    "frontend",
+    "admin",
+    "backend"
   ],
   "scripts": {
-    "dev:customer": "npm --workspace=@creditwise/customer-web run dev",
-    "dev:admin": "npm --workspace=@creditwise/admin-web run dev",
-    "dev:api": "npm --workspace=@creditwise/api run dev",
-    "dev:ml": "cd services/ml-service && uvicorn api.main:app --reload --port 8000",
-    "build:customer": "npm --workspace=@creditwise/customer-web run build",
-    "build:admin": "npm --workspace=@creditwise/admin-web run build",
-    "test:api": "npm --workspace=@creditwise/api run test:coverage",
-    "test:customer": "npm --workspace=@creditwise/customer-web run test:coverage",
-    "test:admin": "npm --workspace=@creditwise/admin-web run test:coverage",
-    "test:ml": "cd services/ml-service && python3 -m pytest -v --cov=api --cov=preprocessing --cov=services --cov=schemas --cov=training --cov-report=term-missing"
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:admin": "npm --workspace=admin run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build:admin": "npm --workspace=admin run build",
+    "lint:frontend": "npm --workspace=frontend run lint",
+    "lint:admin": "npm --workspace=admin run lint",
+    "test:frontend": "npm --workspace=frontend run test:coverage",
+    "test:admin": "npm --workspace=admin run test:coverage",
+    "test:backend": "npm --workspace=backend run test:coverage",
+    "test:ml": "npm --workspace=backend run test:ml"
   },
   "author": "CreditWise Team",
   "license": "MIT",

@@ -1,5 +1,20 @@
 const mongoose = require('mongoose');
 
+const documentSchema = new mongoose.Schema({
+  docType:      { type: String, required: true, trim: true },
+  originalName: { type: String, required: true, trim: true },
+  storedName:   { type: String, required: true },
+  mimeType:     { type: String, required: true },
+  size:         { type: Number, required: true },
+  uploadedBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  uploadedAt:   { type: Date, default: Date.now },
+}, { _id: true });
+
+const featureImportanceSchema = new mongoose.Schema({
+  feature:    { type: String, required: true },
+  importance: { type: Number, required: true },
+}, { _id: false });
+
 const loanApplicationSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
 
@@ -29,13 +44,18 @@ const loanApplicationSchema = new mongoose.Schema({
   propertyArea:       { type: String },
 
   // ML Decision-Support Risk Assessment
-  prediction:         { type: String, enum: ['Approved', 'Rejected'] },
-  confidence:         { type: Number },
-  riskLevel:          { type: String },
-  modelVersion:       { type: String },
-  mlStatus:           { type: String, enum: ['completed', 'unavailable'], default: 'completed' },
-  reasons:            [{ type: String }],
-  riskFactors:        [{ type: String }],
+  prediction:            { type: String, enum: ['Approved', 'Rejected'] },
+  confidence:            { type: Number },
+  approvalProbability:   { type: Number },
+  riskLevel:             { type: String },
+  modelVersion:          { type: String },
+  mlStatus:              { type: String, enum: ['completed', 'unavailable'], default: 'completed' },
+  reasons:               [{ type: String }],
+  riskFactors:           [{ type: String }],
+  topFeatureImportances: [featureImportanceSchema],
+
+  // Validated supporting documents attached by applicant
+  documents: [documentSchema],
 
   // Administrative Workflow Status (ML never auto-finalizes)
   status: {

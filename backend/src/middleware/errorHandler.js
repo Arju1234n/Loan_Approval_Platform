@@ -13,7 +13,12 @@ const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error.';
 
-  if (err.name === 'CastError') {
+  if (err.name === 'MulterError') {
+    statusCode = err.code === 'LIMIT_FILE_SIZE' ? 413 : 422;
+    message = err.code === 'LIMIT_FILE_SIZE'
+      ? 'Uploaded file exceeds the 5 MB size limit.'
+      : err.message;
+  } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid ${err.path || 'identifier'} format.`;
   } else if (err.name === 'ValidationError') {

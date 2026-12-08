@@ -1,165 +1,284 @@
 # CreditWise — Smart Loan Approval & Credit Risk Assessment Platform
 
-> Enterprise fintech monorepo with independently structured Customer Banking Portal (`apps/customer-web`), Banking Operations Admin Console (`apps/admin-web`), Centralized Express 5 API (`services/api`), Local Scikit-learn ML Microservice (`services/ml-service`), and shared workspace packages (`packages/*`).
+> **Enterprise Fintech Digital Lending & Underwriting Platform** architected as three focused application modules: **Customer Banking Portal** (`frontend/`), **Admin Operations Console** (`admin/`), and **Centralized Backend API with Embedded ML Inference** (`backend/`).
 
-*No external AI/LLM APIs are used. All ML inference runs locally via Scikit-learn and FastAPI as decision support for human underwriting administrators.*
+All credit risk scoring executes locally through Scikit-learn (`backend/ml/`) strictly as **decision support** for licensed human underwriters—no external AI/LLM APIs are used, and applications are never auto-approved or auto-rejected without human review.
 
 ---
 
-## Architecture Overview
+## Table of Contents
 
-| Service / App | Location | Technology | Local Port |
-|---|---|---|---|
-| **Customer Portal** | `apps/customer-web/` | React 19 + Vite + React Router 7 | `5173` |
-| **Admin Operations Console** | `apps/admin-web/` | React 19 + Vite + Recharts | `5174` |
-| **Centralized Backend API** | `services/api/` | Node.js + Express 5 + MongoDB + Mongoose | `5000` |
-| **ML Risk Engine** | `services/ml-service/` | Python + FastAPI + Scikit-learn (`v2.0.0`) | `8000` |
-| **Shared Packages** | `packages/*` | `@creditwise/shared-types`, `shared-utils`, `api-contracts` | Workspace |
+- [System Architecture](#system-architecture)
+- [End-to-End Working Process](#end-to-end-working-process)
+- [UI/UX Design System](#uiux-design-system)
+- [Project Structure](#project-structure)
+- [Security & Governance Controls](#security--governance-controls)
+- [API Endpoints Overview](#api-endpoints-overview)
+- [Local Setup & Running](#local-setup--running)
+- [Testing, Linting & Production Builds](#testing-linting--production-builds)
+- [Further Documentation](#further-documentation)
+
+---
+
+## System Architecture
 
 ```text
-apps/customer-web (:5173) ──┐
-                            ├──► services/api (:5000, /api/v1/*) ──► MongoDB (:27017)
-apps/admin-web    (:5174) ──┘                 │
-                                              └──► services/ml-service (:8000, internal)
++--------------------------------------+      +--------------------------------------+
+|          Customer Portal             |      |       Admin Operations Console       |
+|       React 19 + Vite (:5173)        |      |  React 19 + Vite + Recharts (:5174)  |
+|   Token: localStorage cw_customer    |      |     Token: localStorage cw_admin     |
++------------------+-------------------+      +-------------------+------------------+
+                   |  HTTP /api/* proxy                           |  HTTP /api/* proxy
+                   +----------------------+-----------------------+
+                                          v
+              +-------------------------------------------------------+
+              |         Centralized Backend API (backend/:5000)       |
+              |              Node.js + Express 5 (/api/v1/*)          |
+              |                                                       |
+              |  Middleware: Helmet -> CORS -> JSON (1MB) ->          |
+              |    NoSQL Sanitize -> Rate Limiter -> JWT RBAC         |
+              |                                                       |
+              |  Domain Modules:                                      |
+              |    auth | customers | loan | admin | underwriting |   |
+              |    analytics | notification | system                  |
+              +-----------+-------------------------------+-----------+
+                          |                               |
+          Mongoose ODM    |                               | Stdio JSON IPC
+        (MongoDB :27017)  v                               v (Persistent Child Process)
+              +-----------------------+       +-----------------------------------+
+              |       MongoDB         |       |       Embedded ML Engine          |
+              |                       |       |     backend/ml/ml_bridge.py       |
+              |  - users              |       |  Scikit-learn Random Forest       |
+              |  - loanapplications   |       |  v2.0.0 (CalibratedClassifierCV)  |
+              |  - predictionresults  |       |  + Optional HTTP URL Fallback     |
+              |  - notifications      |       +-----------------------------------+
+              |  - emaillogs          |
+              |  - adminlogs (append) |       +-----------------------------------+
+              |  - systemsettings     |       |  Private Document Vault           |
+              +-----------------------+       |  backend/uploads/ (PDF/PNG/JPG)   |
+                                              +-----------------------------------+
 ```
 
-*(Legacy compatibility directories `frontend/`, `backend/`, and `ml-service/` remain preserved alongside the refactored enterprise workspace.)*
+### Architectural Highlights
+
+1. **Single Centralized API (`backend/`)**: Both `frontend/` and `admin/` proxy `/api` requests to the unified Express 5 server at `http://localhost:5000`, sharing a consistent set of API contracts (`src/config/contracts.js` / `src/shared/contracts.js`).
+2. **Persistent Embedded ML Bridge (`mlServiceClient.js` -> `ml_bridge.py`)**: By default (`ML_ENGINE_URL=embedded`), Node.js lazily spawns and communicates with a persistent Python 3 worker over line-delimited JSON stdin/stdout (`health`, `model-info`, `predict`). Graceful cleanup runs on `SIGTERM`/`SIGINT`, with optional `http(s)://...` override supported when an external ML host is configured.
+3. **Resilient Fallbacks**: If ML artifacts are absent or the worker times out (`>= 10s`), loan applications are still persisted cleanly with `mlStatus: 'unavailable'` so human underwriters never lose submissions.
+4. **Role & Session Isolation**: Customer routes and Admin routes enforce distinct JWT RBAC roles and isolated browser storage keys (`cw_customer_token` vs. `cw_admin_token`).
 
 ---
 
-## Monorepo Structure
+## End-to-End Working Process
+
+### Stage 1 — Onboarding & Authentication
+- Borrowers register or sign in at `frontend/` (`/register`, `/login`) or recover access via time-limited hashed reset tokens (`/forgot-password`), receiving a scoped `user` JWT stored under `cw_customer_token`.
+- Operations staff authenticate exclusively via `admin/` (`/login`) hitting `/api/v1/auth/admin/login`, receiving an `admin` JWT stored under `cw_admin_token`. Customer tokens attempting admin or underwriting endpoints are rejected with HTTP `403`.
+
+### Stage 2 — Guided 4-Step Loan Application & Affordability Preview
+- Inside `/apply`, borrowers move through four validated steps:
+  1. **Personal Information** (age, demographics collected solely for fairness auditing, education, property area)
+  2. **Employment & Income** (employment status, conditional employer category auto-locked when `Unemployed`, monthly income, co-applicant income)
+  3. **Obligations & Assets** (credit score with standing indicator, existing loans, monthly debt obligations, savings, collateral)
+  4. **Loan Details & Review** (requested loan amount, term `1–360` months, loan purpose, full pre-submission review summary)
+- A sticky **Live Affordability Preview** panel computes estimated monthly EMI (`10.5%` reference rate) and projected Debt-to-Income (`DTI`) ratio in real time against the `<= 35%` underwriting benchmark.
+
+### Stage 3 — Idempotent Submission & Authoritative Server Calculation
+- Submission attaches an `X-Idempotency-Key` header so duplicate clicks or retries never create duplicate records.
+- On the backend, Express validators validate every field and the finance engine (`backend/src/utils/finance.js`) **recomputes authoritative DTI server-side**, ignoring any client-supplied DTI values.
+- The record enters MongoDB with `status: 'pending_review'`.
+
+### Stage 4 — Embedded ML Risk Scoring & Explainability
+- Backend dispatches numeric & employment/loan features (excluding protected attributes such as `gender` and `maritalStatus`) to `backend/ml/ml_bridge.py`.
+- The calibrated **Random Forest (`v2.0.0`)** pipeline returns:
+  - `prediction` (`Approved` / `Rejected` signal)
+  - Calibrated `confidence` / `approvalProbability`
+  - `riskLevel` (`Low Risk`, `Moderate Risk`, `High Risk`)
+  - `topFeatureImportances`, positive indicators (`reasons`), and flagged signals (`riskFactors`)
+- Outputs are persisted cleanly to `PredictionResult` and attached to `LoanApplication` without finalizing the loan.
+
+### Stage 5 — Protected Document Vault
+- Borrowers upload verification files (`income_proof`, collateral, identity documents) in `/documents` (`PDF`, `PNG`, `JPG <= 5 MB`).
+- Multer + magic-byte file signature verification inspect uploads before storing them under `backend/uploads/`. Downloads are strictly scoped to the owning customer or authenticated `admin` staff.
+
+### Stage 6 — Human Underwriting Review & Immutable Audit Ledger
+- Administrators inspect incoming applications in `/underwriting` (with tabs, search, risk filters, amount ranges, column sorting, and pagination) and open individual dossiers at `/underwriting/:id`.
+- Each dossier cleanly separates **Applicant Financial Profile**, **ML Risk Decision Support** (feature importances & risk flags), **Uploaded Documents**, and **Immutable Decision History**.
+- Administrators take human-final actions (**Approve**, **Reject**, **Request Info**, or **Move to Under Review**) inside a confirmation modal requiring a mandatory written decision rationale (`>= 5` characters).
+- Every decision:
+  1. Updates `LoanApplication.status` (and triggers an automatic return to `pending_review` if an applicant replies to an `info_requested` inquiry).
+  2. Creates an in-app `Notification` and records an `EmailLog` notification alert.
+  3. Appends an immutable entry to `AdminLog` (`updateOne`/`deleteMany`/etc. blocked by Mongoose pre-hooks).
+
+### Stage 7 — Executive Analytics, Fairness Monitoring & System Governance
+- **Executive Dashboard (`/`)** & **Analytics (`/analytics`)** aggregate live MongoDB metrics (approval rates, average loan amount, monthly submission trends, DTI & amount buckets, fairness parity comparison by property area, and offline holdout model validation metrics from `backend/ml/models/model_metadata.json`) rendered with Recharts and exportable via audited CSV/JSON reports.
+- **System Settings (`/settings`)** monitors live Express/MongoDB + embedded ML health telemetry, configures manual review thresholds/banners/email toggles, and provisions new admin accounts.
+
+---
+
+## UI/UX Design System
+
+Both React applications share a unified enterprise fintech design language inspired by modern banking operations consoles:
+
+| Token | Value | Usage |
+|---|---|---|
+| Primary Ink / Institutional Dark | `#101828` | Primary headings, admin sidebar, high-contrast pills |
+| Secondary Charcoal | `#344054` | Form labels, secondary controls, table content |
+| Interactive Blue | `#2563EB` | Primary buttons, focus rings, active nav states, trend lines |
+| App Canvas | `#F8FAFC` | Main workspace background |
+| Card Surface | `#FFFFFF` | Elevated cards (`12px–16px` radius) |
+| Structural Border | `#E4E7EC` | Hairline dividers, inputs, table frames |
+| Semantic Success / Warning / Danger | `#12B76A` / `#F79009` / `#F04438` | Status badges, DTI meters, risk tier signals |
+| Typography | `Inter` + `JetBrains Mono` | Tabular numerals (`tabular-nums`) for all currency, DTI & IDs |
+
+---
+
+## Project Structure
 
 ```text
 Loan_Approval_Platform/
-├── apps/
-│   ├── customer-web/          # Independent Customer Portal (React 19 + Vite, :5173)
-│   └── admin-web/             # Independent Banking Ops Admin Console (React 19 + Vite + Recharts, :5174)
-├── services/
-│   ├── api/                   # Centralized Express 5 API (:5000, /api/v1/* + legacy /api/*)
-│   │   ├── seed.js            # Seeds default local admin account
-│   │   ├── tests/             # Jest + Supertest RBAC, workflow, contract & resilience tests
-│   │   └── src/               # config, middleware, modules, services, repositories, validators, utils
-│   └── ml-service/            # Local FastAPI + Scikit-learn risk inference & training service (:8000)
-├── packages/
-│   ├── shared-types/          # Canonical domain enums & statuses (@creditwise/shared-types)
-│   ├── shared-utils/          # Shared design tokens, formatting, DTI/EMI preview, API client
-│   └── api-contracts/         # Versioned /api/v1/* endpoint map & upload validation constraints
-├── tests/                     # Playwright E2E, k6 load testing, and cross-service scripts
-└── docs/                      # Architecture, API, Database Schema, Workflow & Testing docs
+├── frontend/                   # Customer Banking Portal (React 19 + Vite, :5173)
+│   ├── src/
+│   │   ├── app/                # Root router (App.jsx) & entry point (main.jsx)
+│   │   ├── components/         # Button, Card, DataTable, FormField, Logo, Modal, ProgressStepper, Timeline, StatusBadge, NotificationBell, Skeleton, EmptyState, ErrorState
+│   │   ├── hooks/              # Customer AuthProvider, useAuth, useAsyncData
+│   │   ├── layouts/            # Responsive CustomerLayout sidebar + topbar breadcrumbs
+│   │   ├── pages/              # LandingPage, LoginPage, RegisterPage, ForgotPasswordPage, DashboardPage, ApplyPage, StatusTrackingPage, HistoryPage, ApplicationDetailsPage, DocumentSubmissionPage, NotificationsPage, ProfilePage, HelpSupportPage, NotFoundPage
+│   │   ├── routes/             # Customer-scoped ProtectedRoute & GuestRoute
+│   │   ├── services/           # Axios client (cw_customer_token) & health ping
+│   │   ├── shared/             # Design tokens, component primitives CSS, endpoints, enums, types, utils
+│   │   ├── styles/             # Customer portal & split-login responsive stylesheet
+│   │   └── test/               # Vitest + React Testing Library suites
+│   ├── eslint.config.js
+│   ├── vite.config.js          # Proxies /api -> http://localhost:5000
+│   └── vitest.config.js
+│
+├── admin/                      # Admin Operations Console (React 19 + Vite + Recharts, :5174)
+│   ├── src/
+│   │   ├── app/                # Root Admin router (App.jsx) & entry point (main.jsx)
+│   │   ├── components/         # ConfirmDialog, Modal, Card, DataTable, FormField, Breadcrumb, Timeline, Logo, StatusBadge, Skeleton, EmptyState, ErrorState
+│   │   ├── hooks/              # Admin AuthProvider (JWT timeout handling) & useAsyncData
+│   │   ├── layouts/            # Collapsible #101828 sidebar, search bar, queue popover, profile menu
+│   │   ├── pages/              # AdminLoginPage, ExecutiveDashboardPage, UnderwritingListPage, UnderwritingDetailPage, ApplicantsPage, AnalyticsPage, AuditLogsPage, SystemSettingsPage
+│   │   ├── routes/             # Admin-only ProtectedRoute & GuestRoute
+│   │   ├── services/           # Axios client (cw_admin_token)
+│   │   ├── shared/             # Design tokens, component primitives CSS, endpoints, enums, types, utils
+│   │   ├── styles/             # Admin operations shell styles
+│   │   └── test/               # Vitest + React Testing Library suites
+│   ├── eslint.config.js
+│   ├── vite.config.js          # Proxies /api -> http://localhost:5000
+│   └── vitest.config.js
+│
+├── backend/                    # Centralized Node.js + Express 5 API + Embedded ML (:5000)
+│   ├── ml/                     # Scikit-learn ML module (ml_bridge.py, training/, preprocessing/, schemas/, services/, models/, tests/)
+│   ├── src/
+│   │   ├── config/             # Environment loader, Mongoose connection, shared API contracts
+│   │   ├── middleware/         # JWT RBAC, rateLimiter, sanitize, upload (Multer + magic bytes), validate, errorHandler
+│   │   ├── modules/            # auth, customers, loan, admin (+ underwriting & audit logs), analytics, notification, system
+│   │   ├── repositories/       # Consolidated repository exports
+│   │   ├── services/           # mlServiceClient.js (persistent Python worker + HTTP override)
+│   │   ├── utils/              # AppError, DTI finance calculator, email dispatcher, regex security
+│   │   ├── validators/         # Consolidated validator exports
+│   │   ├── app.js              # Express app mounting /api/v1/* and legacy /api/* aliases
+│   │   └── server.js           # HTTP startup & graceful ML child shutdown
+│   ├── tests/                  # Jest + Supertest RBAC, workflow, contracts, failure resilience & embedded ML tests
+│   ├── jest.config.js
+│   └── seed.js                 # Seeds local admin account (admin@creditwise.com)
+│
+├── docs/                       # Architecture, API, Database Schema, Workflow & Testing guides
+├── tests/                      # Playwright E2E & k6 load test specs
+├── package.json                # npm workspaces: ["frontend", "admin", "backend"]
+└── README.md
 ```
 
 ---
 
-## Independent Portals & Capabilities
+## Security & Governance Controls
 
-### Customer Banking Portal (`apps/customer-web`)
-- **Authentication**: Landing page (`/`), Registration (`/register`), Customer Login (`/login`), Forgot & Reset Password (`/forgot-password`) with `cw_customer_token` session isolation.
-- **Dashboard & Tracking**: KPIs (`Total`, `Pending`, `Approved`, `Rejected`), recent activity, live application status timeline (`/status`), full history (`/history`), and application details (`/applications/:id`).
-- **4-Step Loan Application (`/apply`)**: Personal info, Employment & Income (enforces `Unemployed` employer rules), Credit/Debt & Assets, Loan Request & Review with live DTI/EMI preview and `X-Idempotency-Key` duplicate prevention.
-- **Document Submission & Clarifications**: Verified file upload (`/documents`, PDF/PNG/JPG ≤ 5 MB with magic-byte & IDOR validation) and info-request responses.
-- **Account & Support**: Notifications center (`/notifications`), Profile & Settings (`/profile`), Help & Support (`/support`), and accessible 404 / Error Boundaries.
-
-### Admin Operations Console (`apps/admin-web`)
-- **Enterprise Shell**: Persistent collapsible slate sidebar, global underwriting search bar, automatic JWT expiry enforcement (`cw_admin_token`), and dedicated `/login`.
-- **Executive Dashboard (`/`)**: Portfolio KPIs, monthly approval/rejection chart, ML risk distribution, and recent administrative activity log.
-- **Loan Underwriting (`/underwriting`, `/underwriting/:id`)**: Server-side search, multi-filter (`status`, `riskLevel`, `minAmount`, `maxAmount`), sorting, pagination, Random Forest feature importances, document downloads, decision history, and mandatory-reason Decision Management (`approved`, `rejected`, `info_requested`, `under_review`).
-- **Applicant Management (`/applicants`)**: Borrower search, application history viewer, and account Enable/Disable with mandatory audit reason.
-- **Analytics & Fairness (`/analytics`)**: Monthly trends, DTI/loan/credit distributions, ML performance telemetry, property-area fairness monitoring, and audited CSV/JSON exports.
-- **Immutable Audit Logs (`/audit-logs`)**: Read-only ledger protected by Mongoose update/delete middleware hooks.
-- **System Settings (`/settings`)**: Service health (`API`, `MongoDB`, `ML Engine`), model calibration metadata, role/permission matrix, notification & threshold settings, and admin provisioning.
+- **Dual Session & Role Separation**: Customer JWTs (`user`) and Administrator JWTs (`admin`) live in separate storage keys and are enforced server-side via middleware.
+- **Input Hardening**: Helmet headers, strict CORS origin checking, Express `1mb` JSON payload caps, `express-validator` schemas, regex escaping, and NoSQL query operator sanitization (`sanitize.js`).
+- **Rate Limiting**: Tiered route limiters on authentication endpoints and API traffic.
+- **File Upload Safety**: Strictly allows `PDF`, `PNG`, and `JPG` files up to `5 MB` validated by both extension/MIME and magic-byte inspection.
+- **Idempotency & Integrity**: Duplicate submission prevention via `X-Idempotency-Key`; server-only calculation of authoritative DTI.
+- **Immutable Audit Trail**: `AdminLog` blocks updates and deletions at the Mongoose schema middleware layer.
 
 ---
 
-## Backend API Boundaries (`services/api`)
+## API Endpoints Overview
 
-| Prefix | Scope |
-|---|---|
-| `/api/v1/auth` | Registration (`role` locked to `user`), Customer login, Admin login, Forgot/Reset password, `me`, `logout` |
-| `/api/v1/customers` | Customer profile view/update, customer dashboard summary, customer notifications |
-| `/api/v1/applications` & `/api/v1/loans` | Loan submission, list own applications, detail (`IDOR` protected), info responses, document upload/download |
-| `/api/v1/underwriting` | Admin queue filtering/pagination, underwriting dossier, mandatory-reason decisions, document downloads |
-| `/api/v1/admin` | Executive dashboard, applicant management, account enable/disable, admin creation |
-| `/api/v1/analytics` | Portfolio distributions, fairness monitoring, audited CSV/JSON export, ML `/model-info` |
-| `/api/v1/audit-logs` | Read-only immutable compliance logs |
-| `/api/v1/notifications` | User in-app notifications and admin email logs |
-| `/api/v1/system` | Multi-service health status, ML metadata, persistent platform settings |
+All routes are served under `/api/v1/*` (with `/api/*` aliases mounted in `backend/src/app.js`):
 
-*(Legacy `/api/auth`, `/api/loans`, `/api/admin`, `/api/analytics`, and `/api/notifications` aliases are also mounted for backwards compatibility.)*
+- **Auth**: `POST /auth/register`, `POST /auth/login`, `POST /auth/admin/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`
+- **Customers**: `GET /customers/me/dashboard`, `GET /customers/me/notifications`, `PATCH /customers/me/profile`
+- **Loan Applications**: `POST /applications`, `GET /applications`, `GET /applications/:id`, `POST /applications/:id/respond`, `POST /applications/:id/documents`, `GET /applications/:id/documents/:docId`
+- **Underwriting & Admin**: `GET /admin/dashboard`, `GET /underwriting/applications`, `GET /underwriting/applications/:id`, `PATCH /underwriting/applications/:id/decision`, `GET /underwriting/applications/:id/documents/:docId`, `GET /admin/users`, `GET /admin/applicants/:id`, `PATCH /admin/users/:id/status`, `POST /admin/users/admin`, `GET /audit-logs`
+- **Analytics & System**: `GET /analytics`, `GET /analytics/export`, `GET /analytics/model-info`, `GET /system/health`, `GET /system/settings`, `PATCH /system/settings`
 
 ---
 
-## Local Development Setup
+## Local Setup & Running
+
+### Prerequisites
+- **Node.js** `>= 18.0.0` & **npm** `>= 9.0.0`
+- **Python** `>= 3.10` with `backend/ml/requirements.txt` installed
+- **MongoDB** running locally (`mongodb://127.0.0.1:27017/creditwise`)
 
 ### 1. Install Dependencies
 ```bash
 npm install
-cd services/ml-service && pip install -r requirements.txt
+cd backend/ml && pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
-Copy `.env.example` and configure `services/api/.env`:
-```env
-NODE_ENV=development
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/creditwise
-JWT_SECRET=replace-with-strong-secret
-ML_SERVICE_URL=http://localhost:8000
-CLIENT_URL=http://localhost:5173
-ADMIN_CLIENT_URL=http://localhost:5174
-```
-
-### 3. Seed Default Admin Account
+### 2. Configure Environment & Seed Admin
+Ensure MongoDB is running and configure `backend/.env` based on `backend/.env.example`, then seed the local admin account:
 ```bash
-cd services/api && node seed.js
+cd backend && node seed.js
 ```
-Seeds the local administrator account (`admin@creditwise.com` / `Admin@123`). In local development mode, `http://localhost:5174/login` also provides a dev-only `"Fill Seeded Dev Admin"` helper button (automatically stripped from production builds).
+Default seeded local admin credentials: `admin@creditwise.com` / `Admin@123`.
 
-### 4. Run All Services Locally
+### 3. Start All Three Modules
+Run each module in its own terminal from the repository root:
 ```bash
-# Terminal 1 — Local ML Microservice (:8000)
-npm run dev:ml
+# Terminal 1 — Centralized Backend API + Embedded ML Worker (:5000)
+npm run dev:backend
 
-# Terminal 2 — Centralized API (:5000)
-npm run dev:api
+# Terminal 2 — Customer Banking Portal (:5173)
+npm run dev:frontend
 
-
-# Terminal 3 — Customer Portal (:5173)
-npm run dev:customer
-
-# Terminal 4 — Admin Operations Console (:5174)
+# Terminal 3 — Admin Operations Console (:5174)
 npm run dev:admin
 ```
 
-- **Customer Signup / Login**: `http://localhost:5173/register` & `http://localhost:5173/login`
-- **Admin Operations Login**: `http://localhost:5174/login`
+- **Customer Portal**: `http://localhost:5173`
+- **Admin Operations Console**: `http://localhost:5174/login`
+- **Backend Health Endpoint**: `http://localhost:5000/api/v1/system/health`
 
 ---
 
-## ML Pipeline & Security Controls
-
-- **Local Scikit-learn Pipeline (`services/ml-service`, `v2.0.0`)**: Trained on `dataset/loan_data.csv` (`1,000` raw synthetic rows / `950` labeled samples). Uses a leak-free `ColumnTransformer` + `CalibratedClassifierCV` (`Random Forest`, held-out ROC-AUC `0.9821`, accuracy `0.9263`, Brier `0.0467`) with `Gender` and `Marital_Status` excluded from inference features and audited via parity checks.
-- **Decision Support Only**: All applications enter `pending_review`; ML predictions never auto-approve or auto-decline applications, and the ML service is never exposed directly to browser clients.
-- **Security & Immutability**: Separate `cw_customer_token` and `cw_admin_token` storage, server-enforced RBAC, IDOR checks, `X-Idempotency-Key` duplicate prevention, magic-byte + MIME + 5 MB document validation, and Mongoose middleware blocking `AdminLog` updates or deletions.
-
----
-
-## Verification Commands & Latest Observed Results
+## Testing, Linting & Production Builds
 
 ```bash
-npm run test:api
-npm run test:customer
-npm run test:admin
+# Backend API integration, security & embedded ML tests
+npm run test:backend
 npm run test:ml
-```
 
-- **Backend API (`services/api`)**: `4/4` Jest + Supertest suites passed (`16/16` tests covering RBAC, password reset, magic-byte upload validation, IDOR protection, immutable `AdminLog` enforcement, underwriting, analytics export, and ML fallback), `76.04%` statements / `78.07%` lines.
-- **Customer Portal (`apps/customer-web`)**: `2/2` Vitest suites passed (`6/6` tests), `80.64%` statements/lines, ESLint clean, Vite production build succeeded.
-- **Admin Console (`apps/admin-web`)**: `1/1` Vitest suite passed (`4/4` tests), `76.44%` statements/lines, ESLint clean, Vite production build succeeded (`2.07s`).
-- **ML Service (`services/ml-service`)**: `10/10` Pytest tests passed (`Random Forest v2.0.0`, held-out ROC-AUC `0.9821`).
-- **Live Integration**: Verified live `customer-web (:5173) -> api (:5000)`, `admin-web (:5174) -> api (:5000) -> ml-service (:8000) + MongoDB (:27017)`, and seeded `POST /api/v1/auth/admin/login` (`HTTP 200`).
+# Customer frontend tests, ESLint & Vite production build
+npm run test:frontend
+npm run lint:frontend
+npm run build:frontend
+
+# Admin dashboard tests, ESLint & Vite production build
+npm run test:admin
+npm run lint:admin
+npm run build:admin
+```
 
 ---
 
-## License
+## Further Documentation
 
-MIT © 2026 Arjun Kumar Gond
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Detailed technical architecture notes
+- [docs/PROJECT_WORKFLOW.md](docs/PROJECT_WORKFLOW.md) — Workflow diagrams & operational lifecycle
+- [docs/API.md](docs/API.md) — Request/response specifications
+- [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — MongoDB collections, indexes & immutability rules
+- [docs/FOLDER_STRUCTURE.md](docs/FOLDER_STRUCTURE.md) — Module directory conventions
+- [docs/testing-strategy.md](docs/testing-strategy.md) — Unit, integration, ML, E2E & load testing strategy

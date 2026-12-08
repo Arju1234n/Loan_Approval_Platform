@@ -1,6 +1,11 @@
-const { registerUser, loginUser, loginAdmin } = require('../service/authService');
+const {
+  registerUser,
+  loginUser,
+  loginAdmin,
+  requestPasswordReset,
+  resetPassword,
+} = require('../service/authService');
 
-// POST /api/auth/register
 const register = async (req, res, next) => {
   try {
     const { user, token } = await registerUser(req.body);
@@ -15,7 +20,6 @@ const register = async (req, res, next) => {
   }
 };
 
-// POST /api/auth/login
 const login = async (req, res, next) => {
   try {
     const { user, token } = await loginUser(req.body);
@@ -25,7 +29,6 @@ const login = async (req, res, next) => {
   }
 };
 
-// POST /api/auth/admin/login
 const adminLogin = async (req, res, next) => {
   try {
     const { user, token } = await loginAdmin(req.body);
@@ -35,14 +38,44 @@ const adminLogin = async (req, res, next) => {
   }
 };
 
-// GET /api/auth/me
+const forgotPassword = async (req, res, next) => {
+  try {
+    await requestPasswordReset(req.body);
+    res.json({
+      success: true,
+      message: 'If an eligible account with that email exists, password reset instructions have been sent.',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const resetPasswordHandler = async (req, res, next) => {
+  try {
+    await resetPassword(req.body);
+    res.json({
+      success: true,
+      message: 'Your password has been reset. You may now sign in.',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const getMe = async (req, res) => {
   res.json({ success: true, user: req.user });
 };
 
-// POST /api/auth/logout
 const logout = (_req, res) => {
   res.json({ success: true, message: 'Logged out successfully' });
 };
 
-module.exports = { register, login, adminLogin, getMe, logout };
+module.exports = {
+  register,
+  login,
+  adminLogin,
+  forgotPassword,
+  resetPasswordHandler,
+  getMe,
+  logout,
+};

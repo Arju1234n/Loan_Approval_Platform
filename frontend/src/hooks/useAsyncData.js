@@ -1,51 +1,43 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
-/**
- * Reusable async data-fetching hook with initial skeleton loading,
- * background refresh state, error capture, and retry/reload support.
- */
-export function useAsyncData(fetcher, initialData = null) {
-  const [data, setData] = useState(initialData)
+export function useAsyncData(fetcher, deps = []) {
+  const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [tick, setTick] = useState(0)
+  const fetcherRef = useRef(fetcher)
+
+  useEffect(() => {
+    fetcherRef.current = fetcher
+  })
+
+  const depsKey = JSON.stringify(deps)
 
   useEffect(() => {
     let active = true
+    void depsKey
     Promise.resolve()
-      .then(() => fetcher())
+      .then(() => {
+        if (active) setError('')
+        return fetcherRef.current()
+      })
       .then((result) => {
-        if (active) {
-          setData(result)
-          setError('')
-        }
+        if (active) setData(result)
       })
       .catch((err) => {
-        if (active) {
-          setError(err?.message || 'Unable to load data.')
-        }
+        if (active) setError(err?.message || 'Failed to load data.')
       })
       .finally(() => {
-        if (active) {
-          setLoading(false)
-          setRefreshing(false)
-        }
+        if (active) setLoading(false)
       })
 
-    return () => {
-      active = false
-    }
-  }, [fetcher, tick])
+    return () => { active = false }
+  }, [depsKey, tick])
 
-  const reload = useCallback((silent = false) => {
-    if (silent) {
-      setRefreshing(true)
-    } else {
-      setLoading(true)
-    }
+  const reload = useCallback(() => {
+    setLoading(true)
     setTick((n) => n + 1)
   }, [])
 
-  return { data, setData, loading, refreshing, error, reload }
+  return { data, loading, error, reload, setData }
 }

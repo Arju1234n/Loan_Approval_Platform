@@ -137,4 +137,43 @@ const sendLoanEmail = async ({ to, type, name, appId, amount, status: applicatio
   return deliveryStatus === 'sent';
 };
 
-module.exports = { sendLoanEmail };
+const sendPasswordResetEmail = async ({ to, name, resetUrl, userId }) => {
+  const subject = 'Reset Your CreditWise Password';
+  const html = `
+    <div style="font-family:sans-serif;max-width:560px;margin:auto">
+      <h2 style="color:#1d4ed8">CreditWise</h2>
+      <p>Hi <strong>${name}</strong>,</p>
+      <p>We received a request to reset your CreditWise customer password. This link expires in 15 minutes.</p>
+      <p><a href="${resetUrl}" style="display:inline-block;padding:10px 18px;background:#1d4ed8;color:#fff;border-radius:6px;text-decoration:none">Reset Password</a></p>
+      <p>If you did not request this, you can safely ignore this email.</p>
+    </div>`;
+
+  let deliveryStatus = 'sent';
+  let errMsg = null;
+  try {
+    const transporter = createTransporter();
+    if (!transporter) throw new Error('Email transport is not configured.');
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+      to,
+      subject,
+      html,
+    });
+  } catch (e) {
+    deliveryStatus = 'failed';
+    errMsg = e.message;
+  }
+
+  await createEmailLog({
+    userId,
+    type: 'password_reset',
+    to,
+    subject,
+    status: deliveryStatus,
+    error: errMsg,
+  }).catch(() => {});
+
+  return deliveryStatus === 'sent';
+};
+
+module.exports = { sendLoanEmail, sendPasswordResetEmail };

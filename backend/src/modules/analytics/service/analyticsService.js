@@ -1,6 +1,7 @@
 const LoanApplication = require('../../loan/model/LoanApplication');
 const AppError = require('../../../utils/AppError');
 const { getMlModelInfo } = require('../../../services/mlServiceClient');
+const { createAdminLog } = require('../../admin/repository/adminRepository');
 
 const getModelInfo = async () => {
   try {
@@ -26,6 +27,8 @@ const getAnalytics = async () => {
     riskDistribution,
     loanAmountDistribution,
     creditScoreDistribution,
+    dtiDistribution,
+    fairnessByPropertyArea,
     recentApplications,
     modelPerformance,
   ] = await Promise.all([
@@ -41,6 +44,7 @@ const getAnalytics = async () => {
           _id: null,
           averageLoanAmount: { $avg: '$loanAmount' },
           averageCreditScore: { $avg: '$creditScore' },
+          averageDtiRatio: { $avg: '$dtiRatio' },
         },
       },
     ]),
@@ -86,9 +90,29 @@ const getAnalytics = async () => {
         },
       },
     ]),
+    LoanApplication.aggregate([
+      {
+        $bucket: {
+          groupBy: '$dtiRatio',
+          boundaries: [0, 0.2, 0.35, 0.5, 1.01],
+          default: '0.50+',
+          output: { count: { $sum: 1 } },
+        },
+      },
+    ]),
+    LoanApplication.aggregate([
+      {
+        $group: {
+          _id: { $ifNull: ['$propertyArea', 'Unknown'] },
+          total: { $sum: 1 },
+          approved: { $sum: { $cond: [{ $eq: ['$status', 'approved'] }, 1, 0] } },
+          mlRecommendedApprove: { $sum: { $cond: [{ $eq: ['$prediction', 'Approved'] }, 1, 0] } },
+        },
+      },
+    ]),
     LoanApplication.find()
       .populate('userId', 'name email')
-      .select('userId loanAmount loanPurpose status riskLevel prediction confidence createdAt')
+      .select('userId loanAmount loanPurpose status riskLevel prediction confidence dtiRatio createdAt')
       .sort({ createdAt: -1 })
       .limit(8)
       .lean(),
@@ -107,6 +131,7 @@ const getAnalytics = async () => {
     approvalRate,
     averageLoanAmount: Math.round(averages[0]?.averageLoanAmount || 0),
     averageCreditScore: Math.round(averages[0]?.averageCreditScore || 0),
+    averageDtiRatio: Number((averages[0]?.averageDtiRatio || 0).toFixed(3)),
     monthlyTrends: monthlyTrends.map((item) => ({ month: item._id, applications: item.count })),
     approvalTrends: approvalTrends.map((item) => ({
       month: item._id.month,
@@ -125,9 +150,57 @@ const getAnalytics = async () => {
       bucket: String(item._id),
       count: item.count,
     })),
+    dtiDistribution: dtiDistribution.map((item) => ({
+      bucket: String(item._id),
+      count: item.count,
+    })),
+    fairnessMonitoring: {
+      modelFairnessAudit: modelPerformance?.fairness_audit || null,
+      propertyAreaRates: fairnessByPropertyArea.map((g) => ({
+        group: String(g._id),
+        total: g.total,
+        approvedRate: g.total ? Number((g.approved / g.total).toFixed(3)) : 0,
+        mlRecommendRate: g.total ? Number((g.mlRecommendedApprove / g.total).toFixed(3)) : 0,
+      })),
+    },
     recentApplications,
     modelPerformance,
   };
 };
 
-module.exports = { getAnalytics, getModelInfo };
+const exportAnalyticsReport = async ({ admin, format = 'json' }) => {
+  const analyticsData = await getAnalytics();
+
+  await createAdminLog({
+    adminId: admin._id,
+    action: 'ANALYTICS_EXPORTED',
+    target: 'AnalyticsReport',
+    details: {
+      adminNote: `Exported analytics report in ${String(format).toUpperCase()} format.`,
+      format,
+    },
+  });
+
+  if (format === 'csv') {
+    const lines = [
+      'metric,value',
+      `totalApplications,${analyticsData.totalApplications}`,
+      `pendingApplications,${analyticsData.pendingApplications}`,
+      `approvedApplications,${analyticsData.approvedApplications}`,
+      `rejectedApplications,${analyticsData.rejectedApplications}`,
+      `approvalRate,${analyticsData.approvalRate}`,
+      `averageLoanAmount,${analyticsData.averageLoanAmount}`,
+      `averageCreditScore,${analyticsData.averageCreditScore}`,
+      `averageDtiRatio,${analyticsData.averageDtiRatio}`,
+    ];
+    return { contentType: 'text/csv', filename: 'creditwise-analytics.csv', body: lines.join('\n') };
+  }
+
+  return {
+    contentType: 'application/json',
+    filename: 'creditwise-analytics.json',
+    body: JSON.stringify(analyticsData, null, 2),
+  };
+};
+
+module.exports = { getAnalytics, getModelInfo, exportAnalyticsReport };
