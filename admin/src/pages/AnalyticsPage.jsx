@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
                   <YAxis fontSize={12} allowDecimals={false} stroke="#667085" tickLine={false} axisLine={false} />
                   <Tooltip content={<AnalyticsTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="count" name="Applications" fill="#12B76A" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="count" name="Applications" fill="#10B981" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -168,11 +168,11 @@ export default function AnalyticsPage() {
             title={`Model Performance (${data.modelPerformance?.best_model || 'Unavailable'})`}
             subtitle="Holdout validation telemetry from trained ML artifact"
           />
-          <div className="cw-grid-2">
-            <div className="cw-card-muted"><span className="cw-field-hint">Accuracy</span><p className="cw-tabular" style={{ fontWeight: 700, fontSize: '1.2rem', marginTop: 2 }}>{metrics.accuracy != null ? `${(metrics.accuracy * 100).toFixed(2)}%` : 'N/A'}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">ROC-AUC</span><p className="cw-tabular" style={{ fontWeight: 700, fontSize: '1.2rem', marginTop: 2 }}>{metrics.roc_auc != null ? metrics.roc_auc.toFixed(4) : 'N/A'}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">F1 Score</span><p className="cw-tabular" style={{ fontWeight: 700, fontSize: '1.2rem', marginTop: 2 }}>{metrics.f1_score != null ? metrics.f1_score.toFixed(4) : 'N/A'}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Brier Score</span><p className="cw-tabular" style={{ fontWeight: 700, fontSize: '1.2rem', marginTop: 2 }}>{metrics.brier_score != null ? metrics.brier_score.toFixed(4) : 'N/A'}</p></div>
+          <div className="cw-kv-grid">
+            <div className="cw-kv-item"><span className="cw-kv-label">Accuracy</span><span className="cw-kv-value" style={{ fontSize: '1.2rem' }}>{metrics.accuracy != null ? `${(metrics.accuracy * 100).toFixed(2)}%` : 'N/A'}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">ROC-AUC</span><span className="cw-kv-value" style={{ fontSize: '1.2rem' }}>{metrics.roc_auc != null ? metrics.roc_auc.toFixed(4) : 'N/A'}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">F1 Score</span><span className="cw-kv-value" style={{ fontSize: '1.2rem' }}>{metrics.f1_score != null ? metrics.f1_score.toFixed(4) : 'N/A'}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Brier Score</span><span className="cw-kv-value" style={{ fontSize: '1.2rem' }}>{metrics.brier_score != null ? metrics.brier_score.toFixed(4) : 'N/A'}</span></div>
           </div>
         </Card>
       </div>
@@ -191,7 +191,7 @@ export default function AnalyticsPage() {
                 <YAxis fontSize={12} unit="%" stroke="#667085" tickLine={false} axisLine={false} />
                 <Tooltip content={<AnalyticsTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="approvedPct" name="Final Approved Rate (%)" fill="#12B76A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="approvedPct" name="Final Approved Rate (%)" fill="#10B981" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="mlRecommendPct" name="ML Recommend Rate (%)" fill="#2563EB" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

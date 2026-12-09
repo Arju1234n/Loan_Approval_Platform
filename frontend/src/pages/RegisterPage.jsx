@@ -122,7 +122,15 @@ export default function RegisterPage() {
             <FormField
               id="reg-password"
               label="Password"
-              hint={password.length >= 6 ? 'Meets minimum 6-character requirement.' : 'Use at least 6 characters.'}
+              hint={
+                password.length === 0
+                  ? 'Use at least 6 characters (10+ with mixed characters recommended).'
+                  : password.length < 6
+                    ? 'Needs at least 6 characters.'
+                    : password.length >= 10 && /[0-9]/.test(password)
+                      ? 'Strong password strength.'
+                      : 'Meets minimum 6-character requirement.'
+              }
             >
               <Input
                 id="reg-password"
@@ -145,6 +153,18 @@ export default function RegisterPage() {
                   </button>
                 )}
               />
+              {password.length > 0 && (
+                <div className="cw-meter-track" style={{ marginTop: 6, height: 5 }} aria-hidden="true">
+                  <div
+                    style={{
+                      width: password.length < 6 ? '32%' : (password.length >= 10 && /[0-9]/.test(password) ? '100%' : '68%'),
+                      height: '100%',
+                      background: password.length < 6 ? 'var(--cw-danger-solid)' : (password.length >= 10 && /[0-9]/.test(password) ? 'var(--cw-success-solid)' : 'var(--cw-primary)'),
+                      transition: 'width 0.2s ease, background-color 0.2s ease',
+                    }}
+                  />
+                </div>
+              )}
             </FormField>
 
             <Button id="register-submit" type="submit" block loading={submitting}>

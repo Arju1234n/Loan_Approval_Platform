@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Download, ShieldAlert, ArrowLeft, FileText, Cpu } from 'lucide-react'
-import { formatINR, formatPercent, formatDateTime } from '../shared/utils'
+import { formatINR, formatPercent, formatDateTime, calculateEstimatedEmi } from '../shared/utils'
 import { ENDPOINTS, CONSTRAINTS } from '../shared/contracts'
 import api from '../services/api'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -101,9 +101,13 @@ export default function UnderwritingDetailPage() {
         <StatusBadge status={app.status} />
       </div>
 
-      {/* Decision Management Console */}
-      <Card className="cw-row-between">
+      {/* Decision Management Console (Human Underwriting Finality) */}
+      <Card
+        className="cw-row-between"
+        style={{ borderLeft: '4px solid var(--cw-navy)', background: 'var(--cw-surface)' }}
+      >
         <div>
+          <span className="cw-badge cw-badge-neutral" style={{ marginBottom: 6 }}>Human Finality Control</span>
           <h2 className="cw-card-title">Decision Management</h2>
           <p className="cw-page-sub">ML assessment is decision support only. Every decision requires a mandatory audit reason.</p>
         </div>
@@ -118,19 +122,28 @@ export default function UnderwritingDetailPage() {
       <div className="cw-grid-2">
         <Card>
           <CardHeader title="Applicant Financial Profile" subtitle="Verified underwriting figures" />
-          <div className="cw-grid-2">
-            <div className="cw-card-muted"><span className="cw-field-hint">Applicant Income</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.income)}/mo</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Co-Applicant Income</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.coApplicantIncome)}/mo</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Credit Score</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{app.creditScore}</p></div>
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Authoritative DTI</span>
-              <p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatPercent(app.dtiRatio)}</p>
-              <div className="cw-meter-track" style={{ marginTop: 8 }}>
-                <div style={{ width: `${Math.min(100, (app.dtiRatio || 0) * 100)}%`, height: '100%', background: (app.dtiRatio || 0) <= 0.35 ? 'var(--cw-success-solid)' : 'var(--cw-warn-solid)' }} />
+          <div className="cw-kv-grid">
+            <div className="cw-kv-item"><span className="cw-kv-label">Applicant Income</span><span className="cw-kv-value">{formatINR(app.income)}/mo</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Co-Applicant Income</span><span className="cw-kv-value">{formatINR(app.coApplicantIncome)}/mo</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Credit Score</span><span className="cw-kv-value">{app.creditScore}</span></div>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Authoritative DTI</span>
+              <span className="cw-kv-value">{formatPercent(app.dtiRatio)}</span>
+              <div className="cw-dti-gauge" style={{ marginTop: 6 }}>
+                <div
+                  className="cw-dti-fill"
+                  style={{
+                    width: `${Math.min(100, (app.dtiRatio || 0) * 100)}%`,
+                    background: (app.dtiRatio || 0) <= 0.35 ? 'var(--cw-success-solid)' : 'var(--cw-warn-solid)',
+                  }}
+                />
+                <span className="cw-dti-benchmark" title="35% DTI target benchmark" aria-hidden="true" />
               </div>
             </div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Employment</span><p style={{ fontWeight: 700, marginTop: 2 }}>{app.employmentStatus} ({app.employerCategory})</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Savings / Collateral</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.savings)} / {formatINR(app.collateralValue)}</p></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Employment</span><span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>{app.employmentStatus} ({app.employerCategory})</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Est. EMI / Collateral</span><span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>{formatINR(calculateEstimatedEmi({ loanAmount: app.loanAmount, loanTerm: app.loanTerm }))}/mo &middot; {formatINR(app.collateralValue)}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Liquid Savings</span><span className="cw-kv-value">{formatINR(app.savings)}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Requested Principal</span><span className="cw-kv-value">{formatINR(app.loanAmount)} ({app.loanTerm}m)</span></div>
           </div>
           {app.applicantResponse && (
             <div className="cw-alert cw-alert-info" style={{ marginTop: 16 }}>
@@ -142,36 +155,36 @@ export default function UnderwritingDetailPage() {
           )}
         </Card>
 
-        <Card>
+        <Card style={{ borderTop: '3px solid var(--cw-primary)' }}>
           <CardHeader
             title="ML Risk Decision Support"
-            subtitle={`Model Version ${app.modelVersion || 'N/A'}`}
+            subtitle={`Advisory Signal Only · Model Version ${app.modelVersion || 'N/A'}`}
             action={app.riskLevel ? <StatusBadge status={app.riskLevel} /> : <span className="cw-badge cw-badge-neutral"><Cpu size={12} /> Scoring</span>}
           />
-          <div className="cw-grid-2" style={{ marginBottom: 16 }}>
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Model Recommendation</span>
-              <p style={{ fontWeight: 700, color: 'var(--cw-heading)', marginTop: 2 }}>{app.prediction || 'Unavailable'}</p>
+          <div className="cw-kv-grid" style={{ marginBottom: 16 }}>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Model Recommendation</span>
+              <span className="cw-kv-value">{app.prediction || 'Unavailable'}</span>
             </div>
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Calibrated Confidence</span>
-              <p className="cw-tabular" style={{ fontWeight: 700, color: 'var(--cw-heading)', marginTop: 2 }}>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Calibrated Confidence</span>
+              <span className="cw-kv-value">
                 {app.confidence ? formatPercent(app.confidence) : 'N/A'}
-              </p>
+              </span>
             </div>
           </div>
 
           {importances.length > 0 && (
             <div>
               <span className="cw-label">Top Model Feature Importances (Scikit-learn)</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+              <div style={{ marginTop: 8 }}>
                 {importances.map((fi) => (
-                  <div key={fi.feature} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem' }}>
-                    <span style={{ width: 150, flexShrink: 0, fontWeight: 500, color: 'var(--cw-secondary)' }}>{fi.feature}</span>
-                    <div className="cw-meter-track" style={{ flex: 1 }}>
-                      <div style={{ width: `${Math.min(100, fi.importance * 220)}%`, height: '100%', background: 'var(--cw-primary)', borderRadius: 999 }} />
+                  <div key={fi.feature} className="cw-feature-row">
+                    <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--cw-secondary)' }}>{fi.feature}</span>
+                    <div className="cw-feature-track">
+                      <div className="cw-feature-fill" style={{ width: `${Math.min(100, fi.importance * 220)}%` }} />
                     </div>
-                    <span className="cw-mono" style={{ width: 46, textAlign: 'right' }}>{(fi.importance * 100).toFixed(1)}%</span>
+                    <span className="cw-mono" style={{ fontSize: '0.78rem', textAlign: 'right' }}>{(fi.importance * 100).toFixed(1)}%</span>
                   </div>
                 ))}
               </div>

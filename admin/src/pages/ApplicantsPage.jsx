@@ -183,12 +183,22 @@ export default function ApplicantsPage() {
                   </button>
                 )}
               />
-              {userDetail.user.address && (
-                <div className="cw-card-muted" style={{ marginBottom: 16 }}>
-                  <span className="cw-field-hint">Address on File</span>
-                  <p style={{ fontSize: '0.86rem', color: 'var(--cw-heading)', marginTop: 2 }}>{userDetail.user.address}</p>
+              <div className="cw-kv-grid" style={{ marginBottom: 16 }}>
+                <div className="cw-kv-item">
+                  <span className="cw-kv-label">Account Status</span>
+                  <span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>{userDetail.user.isActive !== false ? 'Active' : 'Disabled'}</span>
                 </div>
-              )}
+                <div className="cw-kv-item">
+                  <span className="cw-kv-label">Total Applications</span>
+                  <span className="cw-kv-value">{userDetail.applications.length}</span>
+                </div>
+                {userDetail.user.address && (
+                  <div className="cw-kv-item" style={{ gridColumn: '1 / -1' }}>
+                    <span className="cw-kv-label">Address on File</span>
+                    <span className="cw-kv-value" style={{ fontSize: '0.86rem', fontWeight: 500 }}>{userDetail.user.address}</span>
+                  </div>
+                )}
+              </div>
 
               <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--cw-heading)', marginBottom: 10 }}>
                 Application History ({userDetail.applications.length})

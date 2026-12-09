@@ -137,13 +137,18 @@ export default function DashboardPage() {
                   key={app._id}
                   to={`/applications/${app._id}`}
                   className="cw-card-muted cw-card-interactive cw-row-between"
+                  style={{ background: 'var(--cw-surface)' }}
                 >
-                  <div>
-                    <p style={{ fontWeight: 600, color: 'var(--cw-heading)', fontSize: '0.9rem' }}>
-                      {app.loanPurpose} Loan &middot; <span className="cw-tabular">{formatINR(app.loanAmount)}</span>
-                    </p>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="cw-row-center" style={{ gap: 8, marginBottom: 4 }}>
+                      <span className="cw-id-chip">#{String(app._id || '').slice(-8).toUpperCase()}</span>
+                      <p style={{ fontWeight: 600, color: 'var(--cw-heading)', fontSize: '0.9rem' }}>
+                        {app.loanPurpose} Loan &middot; <span className="cw-tabular">{formatINR(app.loanAmount)}</span>
+                      </p>
+                    </div>
                     <p className="cw-field-hint">
                       Submitted {formatDate(app.createdAt)} &middot; {app.loanTerm} months
+                      {typeof app.dtiRatio === 'number' ? ` · DTI ${(app.dtiRatio * 100).toFixed(1)}%` : ''}
                     </p>
                   </div>
                   <div className="cw-row-center" style={{ gap: 8 }}>

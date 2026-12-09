@@ -51,7 +51,7 @@ export default function HistoryPage() {
     {
       key: 'id',
       header: 'Application ID',
-      render: (app) => <span className="cw-mono">#{app._id.slice(-8).toUpperCase()}</span>,
+      render: (app) => <span className="cw-id-chip">#{app._id.slice(-8).toUpperCase()}</span>,
     },
     {
       key: 'purpose',

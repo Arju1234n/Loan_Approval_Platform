@@ -148,13 +148,26 @@ export default function ApplicationDetailsPage() {
       <div className="cw-grid-2">
         <Card>
           <CardHeader title="Financial Profile" subtitle="Verified applicant parameters" />
-          <div className="cw-grid-2">
-            <div className="cw-card-muted"><span className="cw-field-hint">Applicant Income</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.income)}/mo</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Co-Applicant Income</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.coApplicantIncome)}/mo</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Authoritative DTI</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatPercent(app.dtiRatio)}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Credit Score</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{app.creditScore}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Savings</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.savings)}</p></div>
-            <div className="cw-card-muted"><span className="cw-field-hint">Collateral</span><p className="cw-tabular" style={{ fontWeight: 700, marginTop: 2 }}>{formatINR(app.collateralValue)}</p></div>
+          <div className="cw-kv-grid">
+            <div className="cw-kv-item"><span className="cw-kv-label">Applicant Income</span><span className="cw-kv-value">{formatINR(app.income)}/mo</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Co-Applicant Income</span><span className="cw-kv-value">{formatINR(app.coApplicantIncome)}/mo</span></div>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Authoritative DTI</span>
+              <span className="cw-kv-value">{formatPercent(app.dtiRatio)}</span>
+              <div className="cw-dti-gauge" style={{ marginTop: 6 }}>
+                <div
+                  className="cw-dti-fill"
+                  style={{
+                    width: `${Math.min(100, (app.dtiRatio || 0) * 100)}%`,
+                    background: (app.dtiRatio || 0) <= 0.35 ? 'var(--cw-success-solid)' : 'var(--cw-warn-solid)',
+                  }}
+                />
+                <span className="cw-dti-benchmark" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Credit Score</span><span className="cw-kv-value">{app.creditScore}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Savings</span><span className="cw-kv-value">{formatINR(app.savings)}</span></div>
+            <div className="cw-kv-item"><span className="cw-kv-label">Collateral</span><span className="cw-kv-value">{formatINR(app.collateralValue)}</span></div>
           </div>
         </Card>
 

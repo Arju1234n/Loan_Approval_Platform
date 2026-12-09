@@ -180,7 +180,13 @@ export default function SystemSettingsPage() {
                 <tr key={r.role}>
                   <td className="cw-mono">{r.role}</td>
                   <td style={{ fontWeight: 600, color: 'var(--cw-heading)' }}>{r.label}</td>
-                  <td>{r.permissions.join(', ')}</td>
+                  <td>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {r.permissions.map((perm) => (
+                        <span key={perm} className="cw-badge cw-badge-neutral cw-mono">{perm}</span>
+                      ))}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

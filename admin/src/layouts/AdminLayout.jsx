@@ -298,7 +298,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="ops-main-content">
+        <main className="ops-main-content cw-enter">
           <Outlet />
         </main>
       </div>

@@ -181,7 +181,7 @@ export default function CustomerLayout() {
           </div>
         </header>
 
-        <main className="cw-main-content">
+        <main className="cw-main-content cw-enter">
           <Outlet />
         </main>
       </div>

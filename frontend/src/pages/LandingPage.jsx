@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ShieldCheck, FileCheck2, Clock, CheckCircle2, ArrowRight,
-  Lock, Scale, Layers, Calculator, FileText, ChevronRight,
+  Lock, Scale, Layers, Calculator, ChevronRight, Menu, X,
 } from 'lucide-react'
+import { formatINR, formatPercent, calculateEstimatedEmi, calculateDtiPreview } from '../shared/utils'
 import { useAuth } from '../hooks/useAuth'
 import Logo from '../components/Logo'
 
@@ -39,6 +41,18 @@ const ELIGIBILITY_ITEMS = [
 
 export default function LandingPage() {
   const { user } = useAuth()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [simAmount, setSimAmount] = useState(500000)
+  const [simTerm, setSimTerm] = useState(36)
+  const [simIncome, setSimIncome] = useState(85000)
+
+  const estimatedEmi = calculateEstimatedEmi({ loanAmount: simAmount, loanTerm: simTerm })
+  const projectedDti = calculateDtiPreview({
+    income: simIncome,
+    loanAmount: simAmount,
+    loanTerm: simTerm,
+  })
+  const dtiHealthy = projectedDti !== null && projectedDti <= 0.35
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cw-surface)', display: 'flex', flexDirection: 'column' }}>
@@ -70,22 +84,53 @@ export default function LandingPage() {
                 <Link to="/register" className="cw-btn cw-btn-primary">Apply for Loan</Link>
               </>
             )}
+            <button
+              type="button"
+              className="cw-btn cw-btn-ghost cw-btn-sm cw-mobile-toggle"
+              aria-label={mobileMenuOpen ? 'Close landing menu' : 'Open landing menu'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile landing navigation"
+            style={{
+              borderTop: '1px solid var(--cw-border)',
+              background: 'var(--cw-surface)',
+              padding: '12px 16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: 'var(--cw-secondary)',
+            }}
+          >
+            <a href="#benefits" onClick={() => setMobileMenuOpen(false)}>Benefits</a>
+            <a href="#process" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
+            <a href="#eligibility" onClick={() => setMobileMenuOpen(false)}>Eligibility</a>
+            <a href="#transparency" onClick={() => setMobileMenuOpen(false)}>Trust &amp; Security</a>
+          </nav>
+        )}
       </header>
 
       <main style={{ flex: 1 }}>
         {/* Hero Section */}
         <section className="cw-landing-hero">
-          <div className="cw-container cw-hero-grid">
+          <div className="cw-container cw-hero-grid cw-enter">
             <div>
               <span className="cw-badge cw-badge-info" style={{ marginBottom: 18 }}>
                 <span className="cw-badge-dot" aria-hidden="true" /> Responsible Digital Underwriting
               </span>
-              <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.85rem)', fontWeight: 800, color: 'var(--cw-heading)', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
+              <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.85rem)', fontWeight: 800, color: 'var(--cw-heading)', lineHeight: 1.09, letterSpacing: '-0.032em' }}>
                 Clear, transparent loan applications built around real affordability.
               </h1>
-              <p style={{ marginTop: 18, fontSize: 'var(--cw-text-lg)', color: 'var(--cw-slate)', lineHeight: 1.65, maxWidth: 560 }}>
+              <p style={{ marginTop: 18, fontSize: 'var(--cw-text-lg)', color: 'var(--cw-slate)', lineHeight: 1.65, maxWidth: 540 }}>
                 Complete guided multi-step loan applications with server-verified Debt-to-Income checks, protected document submission, and real-time underwriting status tracking.
               </p>
 
@@ -111,56 +156,105 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Enterprise Workflow Preview Card */}
-            <div className="cw-card cw-card-lg" style={{ padding: 26, boxShadow: 'var(--cw-shadow-lg)' }}>
+            {/* Interactive Banking Affordability Estimator */}
+            <div className="cw-card cw-card-lg" style={{ padding: 26, boxShadow: 'var(--cw-shadow-md)' }}>
               <div className="cw-card-header" style={{ marginBottom: 18 }}>
                 <div>
-                  <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--cw-primary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Illustrative Workflow Preview
+                  <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--cw-primary)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Calculator size={13} /> Affordability Estimator
                   </p>
                   <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 2 }}>
-                    Affordability &amp; Decision Checkpoints
+                    Preview Monthly EMI &amp; DTI
                   </p>
                 </div>
-                <span className="cw-badge cw-badge-success">
-                  <span className="cw-badge-dot" aria-hidden="true" /> Human Verified
+                <span className={`cw-badge ${dtiHealthy ? 'cw-badge-success' : 'cw-badge-warn'}`}>
+                  <span className="cw-badge-dot" aria-hidden="true" />
+                  {dtiHealthy ? 'Healthy DTI' : 'Elevated DTI'}
                 </span>
               </div>
 
-              <div className="cw-grid-2">
-                <div className="cw-card-muted">
-                  <span className="cw-field-hint" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Calculator size={13} /> Authoritative DTI Target
-                  </span>
-                  <p className="cw-tabular" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 4 }}>
-                    &le; 35.0%
-                  </p>
-                  <div className="cw-meter-track" style={{ marginTop: 10 }}>
-                    <div style={{ width: '35%', height: '100%', background: 'var(--cw-success-solid)' }} />
+              <div className="cw-stack" style={{ gap: 16 }}>
+                <div>
+                  <div className="cw-row-between" style={{ marginBottom: 6 }}>
+                    <label htmlFor="landing-amount" className="cw-label" style={{ margin: 0 }}>Requested Principal</label>
+                    <strong className="cw-tabular" style={{ color: 'var(--cw-heading)', fontSize: '0.92rem' }}>{formatINR(simAmount)}</strong>
                   </div>
+                  <input
+                    id="landing-amount"
+                    type="range"
+                    min="100000"
+                    max="2500000"
+                    step="25000"
+                    value={simAmount}
+                    onChange={(e) => setSimAmount(Number(e.target.value))}
+                    className="cw-range"
+                  />
                 </div>
-                <div className="cw-card-muted">
-                  <span className="cw-field-hint" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <FileText size={13} /> Verified Vault Formats
-                  </span>
-                  <p style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 4 }}>
-                    PDF / PNG / JPG
-                  </p>
-                  <p className="cw-field-hint" style={{ marginTop: 8 }}>Max 5 MB &middot; Owner-scoped</p>
-                </div>
-              </div>
 
-              <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 11 }}>
-                {[
-                  'Server-computed Debt-to-Income & EMI verification',
-                  'Protected demographic fields excluded from ML scoring',
-                  'Mandatory written rationale logged on every decision',
-                ].map((line) => (
-                  <div key={line} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.85rem', color: 'var(--cw-text)' }}>
-                    <CheckCircle2 size={16} style={{ color: 'var(--cw-success-solid)', flexShrink: 0 }} />
-                    <span>{line}</span>
+                <div className="cw-grid-2" style={{ gap: 14 }}>
+                  <div>
+                    <div className="cw-row-between" style={{ marginBottom: 6 }}>
+                      <label htmlFor="landing-term" className="cw-label" style={{ margin: 0 }}>Tenure</label>
+                      <strong className="cw-tabular" style={{ color: 'var(--cw-heading)', fontSize: '0.88rem' }}>{simTerm} mo</strong>
+                    </div>
+                    <input
+                      id="landing-term"
+                      type="range"
+                      min="12"
+                      max="120"
+                      step="6"
+                      value={simTerm}
+                      onChange={(e) => setSimTerm(Number(e.target.value))}
+                      className="cw-range"
+                    />
                   </div>
-                ))}
+                  <div>
+                    <div className="cw-row-between" style={{ marginBottom: 6 }}>
+                      <label htmlFor="landing-income" className="cw-label" style={{ margin: 0 }}>Monthly Income</label>
+                      <strong className="cw-tabular" style={{ color: 'var(--cw-heading)', fontSize: '0.88rem' }}>{formatINR(simIncome)}</strong>
+                    </div>
+                    <input
+                      id="landing-income"
+                      type="range"
+                      min="25000"
+                      max="300000"
+                      step="5000"
+                      value={simIncome}
+                      onChange={(e) => setSimIncome(Number(e.target.value))}
+                      className="cw-range"
+                    />
+                  </div>
+                </div>
+
+                <div className="cw-kv-grid">
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Estimated EMI (10.5% APR)</span>
+                    <span className="cw-kv-value" style={{ fontSize: '1.2rem' }}>{formatINR(estimatedEmi)}/mo</span>
+                  </div>
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Projected DTI Ratio</span>
+                    <span className="cw-kv-value" style={{ fontSize: '1.2rem', color: dtiHealthy ? 'var(--cw-success)' : 'var(--cw-warn)' }}>
+                      {projectedDti !== null ? formatPercent(projectedDti) : '—'}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="cw-row-between" style={{ marginBottom: 6 }}>
+                    <span className="cw-field-hint">Target &le; 35.0% benchmark</span>
+                    <span className="cw-mono cw-field-hint">Max 5 MB PDF/PNG/JPG docs</span>
+                  </div>
+                  <div className="cw-dti-gauge">
+                    <div
+                      className="cw-dti-fill"
+                      style={{
+                        width: `${Math.min(100, (projectedDti || 0) * 100)}%`,
+                        background: dtiHealthy ? 'var(--cw-success-solid)' : 'var(--cw-warn-solid)',
+                      }}
+                    />
+                    <span className="cw-dti-benchmark" title="35% DTI target benchmark" aria-hidden="true" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -241,9 +335,9 @@ export default function LandingPage() {
                 <p className="cw-page-sub" style={{ marginBottom: 18 }}>
                   Clear borrower standards verified transparently during your multi-step application.
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="cw-kv-grid" style={{ gridTemplateColumns: '1fr' }}>
                   {ELIGIBILITY_ITEMS.map((item) => (
-                    <div key={item.label} className="cw-card-muted cw-row-between" style={{ padding: '11px 14px' }}>
+                    <div key={item.label} className="cw-kv-item" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: '0.86rem', color: 'var(--cw-secondary)', fontWeight: 500 }}>{item.label}</span>
                       <strong className="cw-tabular" style={{ fontSize: '0.86rem', color: 'var(--cw-heading)' }}>{item.value}</strong>
                     </div>

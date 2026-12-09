@@ -85,27 +85,20 @@ export default function StatusTrackingPage() {
                   </div>
                 )}
 
-                <div className="cw-grid-4">
+                <div className="cw-pipeline">
                   {milestones.map((m, idx) => (
                     <div
                       key={m.label}
-                      className="cw-card-muted"
-                      style={{
-                        borderColor: m.done ? 'var(--cw-success-border)' : 'var(--cw-border)',
-                        background: m.done ? 'var(--cw-success-bg)' : 'var(--cw-surface-muted)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                      }}
+                      className={`cw-pipeline-step${m.done ? ' done' : (app.status === 'info_requested' && idx === 2 ? ' warn' : '')}`}
                     >
                       {m.done ? (
-                        <CheckCircle2 size={17} style={{ color: 'var(--cw-success-solid)', flexShrink: 0 }} />
+                        <CheckCircle2 size={17} style={{ color: 'var(--cw-success-solid)', flexShrink: 0, marginTop: 2 }} />
                       ) : (
-                        <Clock size={17} style={{ color: 'var(--cw-text-muted)', flexShrink: 0 }} />
+                        <Clock size={17} style={{ color: 'var(--cw-text-muted)', flexShrink: 0, marginTop: 2 }} />
                       )}
                       <div>
                         <p className="cw-mono" style={{ fontSize: '0.68rem', color: 'var(--cw-text-muted)' }}>STAGE 0{idx + 1}</p>
-                        <p style={{ fontSize: '0.8rem', fontWeight: 600, color: m.done ? 'var(--cw-heading)' : 'var(--cw-text-muted)' }}>
+                        <p style={{ fontSize: '0.82rem', fontWeight: 600, color: m.done ? 'var(--cw-heading)' : 'var(--cw-text-muted)', marginTop: 2 }}>
                           {m.label}
                         </p>
                       </div>

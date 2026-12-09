@@ -21,6 +21,7 @@ export default function DocumentSubmissionPage() {
   const [selectedAppId, setSelectedAppId] = useState(initialAppId)
   const [docType, setDocType] = useState('income_proof')
   const [file, setFile] = useState(null)
+  const [dragOver, setDragOver] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
@@ -133,7 +134,19 @@ export default function DocumentSubmissionPage() {
             </Select>
           </FormField>
 
-          <div className="cw-upload-zone">
+          <div
+            className="cw-upload-zone"
+            style={dragOver ? { borderColor: 'var(--cw-primary)', background: 'var(--cw-primary-soft)' } : undefined}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragOver(false)
+              setUploadError('')
+              const dropped = e.dataTransfer?.files?.[0] || null
+              if (dropped) setFile(dropped)
+            }}
+          >
             <label htmlFor="doc-file" className="cw-label">
               <FileUp size={15} style={{ color: 'var(--cw-primary)' }} /> Select Verification File
             </label>
