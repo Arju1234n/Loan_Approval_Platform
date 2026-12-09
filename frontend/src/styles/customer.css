@@ -138,26 +138,169 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--cw-border);
+  transition: box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cw-landing-header.scrolled {
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 4px 18px -6px rgba(11, 18, 32, 0.08);
+}
+
+.cw-landing-nav-links a {
+  position: relative;
+  padding: 6px 2px;
+  color: var(--cw-secondary);
+  transition: color 0.15s ease;
+}
+.cw-landing-nav-links a:hover {
+  color: var(--cw-heading);
 }
 
 .cw-landing-hero {
-  padding: 64px 0 60px;
+  padding: 64px 0 68px;
   background: var(--cw-bg);
   border-bottom: 1px solid var(--cw-border);
 }
 
 .cw-hero-grid {
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 44px;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
   align-items: center;
 }
 
-.cw-landing-section {
-  padding: 64px 0;
+.cw-hero-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cw-hero-preview-card {
+  background: var(--cw-surface);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-xl);
+  padding: 24px;
+  box-shadow: var(--cw-shadow-lg);
+}
+
+.cw-float-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cw-float-chip {
+  background: var(--cw-surface);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  padding: 12px 14px;
+  box-shadow: var(--cw-shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cw-trust-strip {
+  background: var(--cw-surface);
   border-bottom: 1px solid var(--cw-border);
+  padding: 28px 0;
+}
+
+.cw-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cw-trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--cw-radius-md);
+  border: 1px solid var(--cw-border-subtle);
+  background: var(--cw-surface-muted);
+}
+
+.cw-bento-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 20px;
+}
+
+.cw-bento-featured {
+  background: var(--cw-navy);
+  color: #F8FAFC;
+  border-color: var(--cw-navy-800);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.cw-journey-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  position: relative;
+}
+
+.cw-journey-step {
+  background: var(--cw-surface);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.cw-journey-step:hover {
+  border-color: var(--cw-primary-border);
+  box-shadow: var(--cw-shadow-md);
+  transform: translateY(-2px);
+}
+
+.cw-journey-connector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cw-journey-line {
+  flex: 1;
+  height: 2px;
+  background: var(--cw-border);
+  border-radius: 2px;
+}
+
+.cw-landing-section {
+  padding: 68px 0;
+  border-bottom: 1px solid var(--cw-border);
+}
+
+.cw-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cw-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .cw-range {
@@ -240,7 +383,8 @@
 }
 
 @media (max-width: 1024px) {
-  .cw-hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .cw-hero-grid, .cw-bento-grid { grid-template-columns: 1fr; gap: 28px; }
+  .cw-trust-grid, .cw-journey-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-shell { grid-template-columns: 1fr; }
   .cw-sidebar {
     position: fixed;
@@ -484,6 +628,8 @@
 @media (max-width: 640px) {
   .cw-landing-nav-links { display: none !important; }
   .cw-topbar-badge { display: none !important; }
-  .cw-landing-hero { padding: 48px 0; }
-  .cw-landing-section { padding: 48px 0; }
+  .cw-landing-hero { padding: 40px 0 44px; }
+  .cw-landing-section { padding: 44px 0; }
+  .cw-trust-grid, .cw-journey-rail, .cw-float-strip { grid-template-columns: 1fr; }
+  .cw-hero-preview-card { padding: 18px; }
 }

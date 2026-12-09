@@ -132,6 +132,23 @@ export default function HistoryPage() {
         />
       </Card>
 
+      {filtered.length > 0 && (
+        <div className="cw-kv-grid cw-kv-grid-3">
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Matching Records</span>
+            <span className="cw-kv-value">{filtered.length}</span>
+          </div>
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Combined Requested Volume</span>
+            <span className="cw-kv-value">{formatINR(filtered.reduce((s, a) => s + Number(a.loanAmount || 0), 0))}</span>
+          </div>
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Approved in Selection</span>
+            <span className="cw-kv-value">{filtered.filter((a) => a.status === 'approved').length}</span>
+          </div>
+        </div>
+      )}
+
       {filtered.length === 0 ? (
         <EmptyState
           icon={FileText}

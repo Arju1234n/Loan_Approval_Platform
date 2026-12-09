@@ -54,11 +54,16 @@ export default function StatusTrackingPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {apps.map((app) => {
             const milestones = getMilestones(app)
+            const completedCount = milestones.filter((m) => m.done).length
+            const pct = Math.round((completedCount / milestones.length) * 100)
             return (
               <Card key={app._id}>
-                <div className="cw-card-header" style={{ marginBottom: 16 }}>
+                <div className="cw-card-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <span className="cw-mono cw-badge cw-badge-neutral">#{app._id.slice(-8).toUpperCase()}</span>
+                    <div className="cw-row-center" style={{ gap: 8 }}>
+                      <span className="cw-id-chip">#{app._id.slice(-8).toUpperCase()}</span>
+                      <span className="cw-mono cw-field-hint">{completedCount} of {milestones.length} stages ({pct}%)</span>
+                    </div>
                     <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 8 }}>
                       {app.loanPurpose} Loan &mdash; <span className="cw-tabular">{formatINR(app.loanAmount)}</span> ({app.loanTerm} months)
                     </h2>
@@ -73,6 +78,17 @@ export default function StatusTrackingPage() {
                       <FileUp size={14} /> Upload Docs
                     </Link>
                   </div>
+                </div>
+
+                <div className="cw-meter-track" style={{ height: 5, marginBottom: 16 }} aria-hidden="true">
+                  <div
+                    style={{
+                      width: `${pct}%`,
+                      height: '100%',
+                      background: app.status === 'rejected' ? 'var(--cw-danger-solid)' : (app.status === 'approved' ? 'var(--cw-success-solid)' : 'var(--cw-primary)'),
+                      transition: 'width 0.25s ease',
+                    }}
+                  />
                 </div>
 
                 {app.status === 'info_requested' && (

@@ -46,6 +46,8 @@ export default function DashboardPage() {
   const statusTimeline = data?.statusTimeline || []
   const unreadNotifications = data?.unreadNotifications || 0
   const recentNotifications = (data?.notifications || []).slice(0, 3)
+  const latestApp = recentActivity[0] || null
+  const recentPrincipalSum = recentActivity.reduce((acc, item) => acc + Number(item.loanAmount || 0), 0)
 
   return (
     <div className="cw-stack">
@@ -66,6 +68,34 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Portfolio & Affordability Snapshot (computed from real submissions) */}
+      {latestApp && (
+        <div className="cw-card cw-card-compact" style={{ background: 'var(--cw-surface)' }}>
+          <div className="cw-kv-grid cw-kv-grid-3">
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Latest Request</span>
+              <span className="cw-kv-value" style={{ fontSize: '0.96rem' }}>
+                {latestApp.loanPurpose} &middot; {formatINR(latestApp.loanAmount)}
+              </span>
+            </div>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Recent Portfolio Volume</span>
+              <span className="cw-kv-value" style={{ fontSize: '0.96rem' }}>
+                {formatINR(recentPrincipalSum)}
+              </span>
+            </div>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Latest Verified DTI</span>
+              <span className="cw-kv-value" style={{ fontSize: '0.96rem' }}>
+                {typeof latestApp.dtiRatio === 'number'
+                  ? `${(latestApp.dtiRatio * 100).toFixed(1)}% (${latestApp.dtiRatio <= 0.35 ? 'Within ≤35% Target' : 'Above 35% Target'})`
+                  : 'Pending Server Score'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* KPI Strip */}
       <div className="cw-grid-4">

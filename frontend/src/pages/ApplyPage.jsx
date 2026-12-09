@@ -195,6 +195,9 @@ export default function ApplyPage() {
 
   const combinedIncome = Number(form.income || 0) + Number(form.coApplicantIncome || 0)
   const creditBand = getCreditBand(Number(form.creditScore))
+  const progressPct = Math.round(((step + 1) / STEPS.length) * 100)
+  const monthlyObligations = Number(form.monthlyDebtObligations || 0)
+  const disposableAfterEmi = Math.max(0, combinedIncome - estimatedEmi - monthlyObligations)
   const dtiColor = dtiPreview === null ? 'var(--cw-primary)'
     : dtiPreview <= 0.35 ? 'var(--cw-success-solid)'
     : dtiPreview < 0.5 ? 'var(--cw-warn-solid)'
@@ -209,8 +212,12 @@ export default function ApplyPage() {
           <p className="cw-page-sub">Complete all four sections carefully. Authoritative DTI and risk scoring are verified on the server upon submission.</p>
         </div>
         <span className="cw-badge cw-badge-info">
-          <ShieldCheck size={13} /> Step {step + 1} of {STEPS.length}
+          <ShieldCheck size={13} /> Step {step + 1} of {STEPS.length} ({progressPct}%)
         </span>
+      </div>
+
+      <div className="cw-meter-track" style={{ height: 5 }} aria-hidden="true">
+        <div style={{ width: `${progressPct}%`, height: '100%', background: 'var(--cw-primary)', transition: 'width 0.25s ease' }} />
       </div>
 
       <ProgressStepper steps={STEPS} currentStep={step} />
@@ -476,6 +483,12 @@ export default function ApplyPage() {
                 <span className="cw-kv-label">Est. Total Repayment ({Number(form.loanTerm || 0)} mo)</span>
                 <span className="cw-kv-value" style={{ fontSize: '0.96rem' }}>
                   {estimatedEmi > 0 ? formatINR(estimatedEmi * Math.max(Number(form.loanTerm || 1), 1)) : '—'}
+                </span>
+              </div>
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Remaining Monthly Cushion</span>
+                <span className="cw-kv-value" style={{ fontSize: '0.96rem', color: combinedIncome > 0 ? 'var(--cw-success)' : 'var(--cw-text-muted)' }}>
+                  {combinedIncome > 0 ? `${formatINR(disposableAfterEmi)}/mo` : '—'}
                 </span>
               </div>
             </div>

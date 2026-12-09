@@ -81,6 +81,15 @@ export default function ForgotPasswordPage() {
             </Link>
           </div>
 
+          <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+            <span className={`cw-badge ${mode === 'request' ? 'cw-badge-info' : 'cw-badge-success'}`}>
+              1. Request Reset
+            </span>
+            <span className={`cw-badge ${mode === 'reset' ? 'cw-badge-info' : 'cw-badge-neutral'}`}>
+              2. New Password
+            </span>
+          </div>
+
           <h1 className="cw-page-title" style={{ fontSize: '1.4rem' }}>
             {mode === 'request' ? 'Reset your password' : 'Set a new password'}
           </h1>
