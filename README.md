@@ -6,8 +6,27 @@ All credit risk scoring executes locally through Scikit-learn (`backend/ml/`) st
 
 ---
 
+## Live Production Deployments & Demo Access
+
+| Service | Platform | Live URL |
+|---|---|---|
+| **Customer Banking Portal** (`frontend/`) | Vercel | https://loan-approval-platformuser.vercel.app |
+| **Admin Operations Console** (`admin/`) | Netlify | https://creditwise-admin.netlify.app |
+| **Backend API & Embedded ML** (`backend/`) | Render (Docker) | https://creditwise-backend-qniz.onrender.com |
+| **API & ML Health Check** | Render | https://creditwise-backend-qniz.onrender.com/api/v1/system/health |
+
+### Seeded Administrator Credentials
+Use these credentials on the **Admin Operations Console** ([`https://creditwise-admin.netlify.app/login`](https://creditwise-admin.netlify.app/login)):
+- **Email:** `admin@creditwise.com`
+- **Password:** `Admin@123` *(change after first login)*
+
+> **Note:** The backend runs on Render's Free tier and spins down during inactivity; the first API request after idle periods may take ~50 seconds to wake up.
+
+---
+
 ## Table of Contents
 
+- [Live Production Deployments & Demo Access](#live-production-deployments--demo-access)
 - [System Architecture](#system-architecture)
 - [End-to-End Working Process](#end-to-end-working-process)
 - [UI/UX Design System](#uiux-design-system)
