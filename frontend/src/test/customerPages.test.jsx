@@ -155,7 +155,7 @@ describe('Customer Secondary Pages (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Start Your Loan Journey/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Create an Account/i })).toBeInTheDocument()
 
     renderCustomer(
       <MemoryRouter initialEntries={['/calculators']}>

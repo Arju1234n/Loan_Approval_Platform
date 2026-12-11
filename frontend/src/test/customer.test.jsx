@@ -46,9 +46,13 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Financing Made Simpler\. Decisions Made Smarter\./i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /A Smarter Way to Move Forward\./i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(screen.getByLabelText(/Remember me on this device/i)).toBeChecked()
+    expect(screen.getByText(/Sign in to access your CreditWise account\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Simple loan application\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Transparent application tracking\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Secure document management\./i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Remember Me/i)).toBeChecked()
 
     // Switch to Loan Eligibility tab inside interactive calculators
     await user.click(screen.getByRole('tab', { name: /Loan Eligibility/i }))
@@ -84,9 +88,9 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     )
 
     expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Sign in to continue your financial journey\./i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Forgot password\?/i })).toHaveAttribute('href', '/forgot-password')
-    expect(screen.getByRole('link', { name: /Create Account/i })).toHaveAttribute('href', '/register')
+    expect(screen.getByText(/Sign in to access your CreditWise account\./i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Forgot Password\?/i })).toHaveAttribute('href', '/forgot-password')
+    expect(screen.getByRole('link', { name: /Create an Account\./i })).toHaveAttribute('href', '/register')
 
     // Validation check on empty submit
     await user.click(screen.getByRole('button', { name: /^Sign In$/i }))

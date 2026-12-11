@@ -4,9 +4,9 @@ import Logo from '../components/Logo'
 import CustomerLoginForm from '../components/CustomerLoginForm'
 
 const TRUST_HIGHLIGHTS = [
-  'Check EMI & Debt-to-Income affordability before applying',
-  'Track every underwriting milestone and upload proofs online',
-  'Receive transparent written decisions from lending specialists',
+  'Simple loan application.',
+  'Transparent application tracking.',
+  'Secure document management.',
 ]
 
 export default function LoginPage() {
@@ -23,10 +23,10 @@ export default function LoginPage() {
         <div className="cw-login-brand-content">
           <div>
             <h2 className="cw-login-brand-title">
-              Financing Made Simpler. Decisions Made Smarter.
+              A Smarter Way to Move Forward.
             </h2>
             <p className="cw-login-brand-sub">
-              Apply for loans, track your applications and manage your financial journey through one secure platform.
+              Apply for loans, track your applications and manage supporting documents through one secure platform.
             </p>
           </div>
         </div>
@@ -44,9 +44,14 @@ export default function LoginPage() {
       {/* Right Login Form Pane */}
       <main className="cw-login-form-pane">
         <div className="cw-login-panel">
-          <Link to="/" className="cw-login-mobile-brand" aria-label="CreditWise Home">
-            <Logo />
-          </Link>
+          <div className="cw-login-mobile-brand">
+            <Link to="/" aria-label="CreditWise Home">
+              <Logo subtitle="Digital Lending" />
+            </Link>
+            <p style={{ marginTop: 10, fontSize: '0.88rem', color: 'var(--cw-slate)' }}>
+              A Smarter Way to Move Forward.
+            </p>
+          </div>
           <CustomerLoginForm />
         </div>
       </main>

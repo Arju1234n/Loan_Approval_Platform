@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../hooks/useAuth'
 import Button from './Button'
@@ -61,18 +61,18 @@ export default function CustomerLoginForm({ showHeading = true }) {
       {showHeading && (
         <>
           <h1 className="cw-login-heading">Welcome Back</h1>
-          <p className="cw-login-desc">Sign in to continue your financial journey.</p>
+          <p className="cw-login-desc">Sign in to access your CreditWise account.</p>
         </>
       )}
 
       {error && (
-        <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 18 }}>
+        <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 16 }}>
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="cw-login-form" noValidate>
-        <FormField id="login-email" label="Email address">
+      <form onSubmit={handleSubmit} className="cw-login-form" noValidate style={{ marginTop: 22 }}>
+        <FormField id="login-email" label="Email Address">
           <Input
             id="login-email"
             type="email"
@@ -91,7 +91,7 @@ export default function CustomerLoginForm({ showHeading = true }) {
           label="Password"
           action={(
             <Link to="/forgot-password" style={{ fontSize: '0.8125rem', color: 'var(--cw-primary)', fontWeight: 600 }}>
-              Forgot password?
+              Forgot Password?
             </Link>
           )}
         >
@@ -124,7 +124,7 @@ export default function CustomerLoginForm({ showHeading = true }) {
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
           />
-          <span>Remember me on this device</span>
+          <span>Remember Me</span>
         </label>
 
         <Button id="login-submit" type="submit" block loading={submitting} className="cw-login-submit">
@@ -132,14 +132,12 @@ export default function CustomerLoginForm({ showHeading = true }) {
         </Button>
       </form>
 
-      <div className="cw-login-divider">
-        <span>New to CreditWise?</span>
-      </div>
-
-      <Link to="/register" className="cw-login-register-link">
-        <span>Create Account</span>
-        <ArrowRight size={15} style={{ marginLeft: 6 }} aria-hidden="true" />
-      </Link>
+      <p style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.86rem', color: 'var(--cw-text-muted)' }}>
+        New to CreditWise?{' '}
+        <Link to="/register" style={{ color: 'var(--cw-primary)', fontWeight: 600 }}>
+          Create an Account.
+        </Link>
+      </p>
     </div>
   )
 }

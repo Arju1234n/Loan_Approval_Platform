@@ -159,8 +159,9 @@
   color: var(--cw-heading);
 }
 
-.cw-landing-hero {
-  padding: 64px 0 68px;
+.cw-landing-hero,
+.cw-landing-fold {
+  padding: 40px 0 44px;
   background: var(--cw-bg);
   border-bottom: 1px solid var(--cw-border);
 }
@@ -168,8 +169,20 @@
 .cw-hero-grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 48px;
+  gap: 44px;
   align-items: center;
+}
+
+.cw-landing-visual-desktop {
+  display: block;
+}
+
+.cw-landing-login-card {
+  padding: 28px;
+  box-shadow: var(--cw-shadow-md);
+  max-width: 440px;
+  width: 100%;
+  justify-self: end;
 }
 
 .cw-hero-stage {
@@ -384,6 +397,7 @@
 
 @media (max-width: 1024px) {
   .cw-hero-grid, .cw-bento-grid { grid-template-columns: 1fr; gap: 28px; }
+  .cw-landing-login-card { max-width: 520px; justify-self: stretch; }
   .cw-trust-grid, .cw-journey-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-shell { grid-template-columns: 1fr; }
   .cw-sidebar {
@@ -599,9 +613,11 @@
 }
 
 @media (max-width: 768px) {
+  .cw-landing-visual-desktop { display: none; }
+  .cw-landing-fold { padding: 24px 0 32px; }
   .cw-login-shell {
     grid-template-columns: 1fr;
-    background: #F8FAFC;
+    background: var(--cw-bg);
   }
   .cw-login-brand-pane {
     display: none;
