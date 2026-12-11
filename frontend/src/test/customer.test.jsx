@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../app/App'
@@ -38,32 +38,36 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     vi.clearAllMocks()
   })
 
-  it('renders direct-login landing page, blocks unauthenticated users from protected dashboard, and supports calculators', async () => {
-    const user = userEvent.setup()
-    renderWithAuth(
+  it('renders login page directly on /, blocks unauthenticated users from protected dashboard, and redirects authenticated users', async () => {
+    const rootView = renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Your Financial Goals\. A Clearer Path Forward\./i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Sign in to access your CreditWise account\./i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Apply for a Loan/i })).toHaveAttribute('href', '/register')
-    expect(screen.getByRole('link', { name: /Estimate Monthly Payments/i })).toHaveAttribute('href', '#calculator')
-    expect(screen.getByLabelText(/Remember Me/i)).toBeChecked()
+    const root = within(rootView.container)
+    expect(await root.findByRole('heading', { name: /Your Financial Journey Starts Here\./i })).toBeInTheDocument()
+    expect(root.getAllByText(/A simpler way to apply for loans and manage your financial applications\./i).length).toBeGreaterThanOrEqual(1)
+    expect(root.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+    expect(root.getByText(/Sign in to your CreditWise account\./i)).toBeInTheDocument()
+    expect(root.getByRole('link', { name: /^Create Account$/i })).toHaveAttribute('href', '/register')
+    expect(root.getByLabelText(/Remember Me/i)).toBeChecked()
 
-    // Switch to Loan Eligibility tab inside interactive calculators
-    await user.click(screen.getByRole('tab', { name: /Loan Eligibility/i }))
-    expect(screen.getByLabelText(/Desired Loan Amount/i)).toBeInTheDocument()
-
-    renderWithAuth(
+    const protectedView = renderWithAuth(
       <MemoryRouter initialEntries={['/dashboard']}>
         <App />
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+    expect(await within(protectedView.container).findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+
+    api.get.mockResolvedValue({ data: { notifications: [], applications: [], summary: {} } })
+    const authView = renderWithAuth(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(await within(authView.container).findByRole('heading', { name: /Your Financial Overview/i })).toBeInTheDocument()
   })
 
   it('prevents admin role sessions from accessing customer portal routes', async () => {
@@ -87,9 +91,9 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     )
 
     expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Sign in to access your CreditWise account\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to your CreditWise account\./i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Forgot Password\?/i })).toHaveAttribute('href', '/forgot-password')
-    expect(screen.getByRole('link', { name: /Create an Account\./i })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: /^Create Account$/i })).toHaveAttribute('href', '/register')
 
     // Validation check on empty submit
     await user.click(screen.getByRole('button', { name: /^Sign In$/i }))

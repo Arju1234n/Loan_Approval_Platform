@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../app/App'
@@ -149,13 +149,30 @@ describe('Customer Secondary Pages (@creditwise/customer-web)', () => {
     expect(`${resolveCustomerApiBase()}${ENDPOINTS.AUTH.REGISTER}`).toBe('/api/v1/auth/register')
 
     // Register, Calculators & 404 routes render cleanly
-    renderCustomer(
+    const registerView = renderCustomer(
       <MemoryRouter initialEntries={['/register']}>
         <App />
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Create an Account/i })).toBeInTheDocument()
+    const reg = within(registerView.container)
+    expect(await reg.findByRole('heading', { name: /Create Your Account/i })).toBeInTheDocument()
+    expect(reg.getByText(/Start your financial journey with CreditWise\./i)).toBeInTheDocument()
+    expect(reg.getByLabelText(/Full Name/i)).toBeInTheDocument()
+    expect(reg.getByLabelText(/Email Address/i)).toBeInTheDocument()
+    expect(reg.getByLabelText(/Phone Number/i)).toBeInTheDocument()
+    expect(reg.getByLabelText(/^Password/i)).toBeInTheDocument()
+    expect(reg.getByLabelText(/^Confirm Password/i)).toBeInTheDocument()
+    expect(reg.getByRole('link', { name: /^Sign In$/i })).toHaveAttribute('href', '/login')
+
+    // Password mismatch validation check
+    await user.type(reg.getByLabelText(/Full Name/i), 'Asha Mehta')
+    await user.type(reg.getByLabelText(/Email Address/i), 'asha@example.com')
+    await user.type(reg.getByLabelText(/Phone Number/i), '9876543210')
+    await user.type(reg.getByLabelText(/^Password/i), 'Secret@123')
+    await user.type(reg.getByLabelText(/^Confirm Password/i), 'Different@123')
+    await user.click(reg.getByRole('button', { name: /^Create Account$/i }))
+    expect(reg.getByRole('alert')).toHaveTextContent(/Passwords do not match/i)
 
     renderCustomer(
       <MemoryRouter initialEntries={['/calculators']}>

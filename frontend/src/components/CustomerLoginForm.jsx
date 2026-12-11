@@ -8,7 +8,7 @@ import { FormField, Input } from './FormField'
 
 const REMEMBERED_EMAIL_KEY = 'cw_remembered_email'
 
-export default function CustomerLoginForm({ showHeading = true }) {
+export default function CustomerLoginForm() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState(() => (
@@ -58,20 +58,16 @@ export default function CustomerLoginForm({ showHeading = true }) {
 
   return (
     <div className="cw-login-card-surface">
-      {showHeading && (
-        <>
-          <h1 className="cw-login-heading">Welcome Back</h1>
-          <p className="cw-login-desc">Sign in to access your CreditWise account.</p>
-        </>
-      )}
+      <h1 className="cw-login-heading">Welcome Back</h1>
+      <p className="cw-login-desc">Sign in to your CreditWise account.</p>
 
       {error && (
-        <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 16 }}>
+        <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 18 }}>
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="cw-login-form" noValidate style={{ marginTop: 22 }}>
+      <form onSubmit={handleSubmit} className="cw-login-form" noValidate>
         <FormField id="login-email" label="Email Address">
           <Input
             id="login-email"
@@ -132,10 +128,10 @@ export default function CustomerLoginForm({ showHeading = true }) {
         </Button>
       </form>
 
-      <p style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.86rem', color: 'var(--cw-text-muted)' }}>
-        New to CreditWise?{' '}
+      <p style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.86rem', color: 'var(--cw-text-muted)' }}>
+        Don&apos;t have an account?{' '}
         <Link to="/register" style={{ color: 'var(--cw-primary)', fontWeight: 600 }}>
-          Create an Account.
+          Create Account
         </Link>
       </p>
     </div>

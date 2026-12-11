@@ -59,13 +59,23 @@ export function AuthProvider({ children }) {
     return data.user
   }, [])
 
-  const register = useCallback(async (name, email, password) => {
+  const register = useCallback(async (name, email, password, phone = '') => {
     const { data } = await api.post(ENDPOINTS.AUTH.REGISTER, { name, email, password })
     clearStoredTokens()
     localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token)
+    let createdUser = data.user
+    const trimmedPhone = String(phone || '').trim()
+    if (trimmedPhone) {
+      const profileRes = await api.patch(ENDPOINTS.CUSTOMERS.PROFILE, { name, phone: trimmedPhone }).catch(() => null)
+      if (profileRes?.data?.user) {
+        createdUser = profileRes.data.user
+      } else {
+        createdUser = { ...createdUser, phone: trimmedPhone }
+      }
+    }
     setToken(data.token)
-    setUser(data.user)
-    return data.user
+    setUser(createdUser)
+    return createdUser
   }, [])
 
   const logout = useCallback(async () => {
