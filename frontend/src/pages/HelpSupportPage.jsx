@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HelpCircle, ShieldCheck, FileText, Mail, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card, CardHeader } from '../components/Card'
+import { SearchBar } from '../components/FormField'
 
 const FAQS = [
   {
@@ -16,20 +17,31 @@ const FAQS = [
     q: 'What happens when underwriting requests additional information?',
     a: 'You receive an in-app and email alert. Open your Application Details page or Document Submission page to respond or attach supporting files; your status automatically returns to Pending Review.',
   },
+  {
+    q: 'How is the projected DTI ratio calculated?',
+    a: 'CreditWise divides your combined recurring monthly debt obligations plus estimated monthly loan installment by your combined monthly applicant and co-applicant income, targeting ≤ 35% for strong affordability.',
+  },
 ]
 
 export default function HelpSupportPage() {
   const [openIdx, setOpenIdx] = useState(0)
+  const [query, setQuery] = useState('')
+
+  const visibleFaqs = FAQS.filter((item) => {
+    if (!query.trim()) return true
+    const q = query.trim().toLowerCase()
+    return item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)
+  })
 
   return (
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Support Center</p>
-          <h1 className="cw-page-title">Help &amp; Customer Support</h1>
-          <p className="cw-page-sub">Guidance on loan underwriting, affordability checks, and document verification.</p>
+          <p className="cw-page-eyebrow">Support</p>
+          <h1 className="cw-page-title">Help &amp; Support</h1>
+          <p className="cw-page-sub">Answers on review timelines, affordability benchmarks and submitting supporting documents.</p>
         </div>
-        <Link to="/apply" className="cw-btn cw-btn-primary">Start Application</Link>
+        <Link to="/apply" className="cw-btn cw-btn-primary">Apply for Loan</Link>
       </div>
 
       <div className="cw-grid-3">
@@ -56,7 +68,16 @@ export default function HelpSupportPage() {
           subtitle="Clear answers about our underwriting standards"
           action={<HelpCircle size={18} style={{ color: 'var(--cw-primary)' }} />}
         />
-        {FAQS.map((item, idx) => {
+        <SearchBar
+          ariaLabel="Search support topics"
+          placeholder="Search underwriting, DTI, or document questions..."
+          value={query}
+          onChange={setQuery}
+          style={{ maxWidth: 420 }}
+        />
+        {visibleFaqs.length === 0 ? (
+          <p className="cw-page-sub">No FAQ entries match "{query}". Clear search to view all topics.</p>
+        ) : visibleFaqs.map((item, idx) => {
           const isOpen = openIdx === idx
           return (
             <div key={item.q} className="cw-faq-item">

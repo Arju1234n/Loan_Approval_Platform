@@ -91,9 +91,9 @@ export default function UnderwritingListPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Underwriting Desk</p>
+          <p className="cw-page-eyebrow">Underwriting</p>
           <h1 className="cw-page-title">Loan Underwriting Queue</h1>
-          <p className="cw-page-sub">Search, filter, inspect ML risk signals, and record human lending decisions ({total} records).</p>
+          <p className="cw-page-sub">Filter, sort and review submitted loan applications ({total} records).</p>
         </div>
         {hasFilters && (
           <button type="button" className="cw-btn cw-btn-secondary cw-btn-sm" onClick={resetFilters}>
@@ -200,7 +200,7 @@ export default function UnderwritingListPage() {
               <tbody>
                 {rows.map((app) => (
                   <tr key={app._id}>
-                    <td className="cw-mono">#{app._id.slice(-8).toUpperCase()}</td>
+                    <td><span className="cw-id-chip">#{app._id.slice(-8).toUpperCase()}</span></td>
                     <td>
                       <p style={{ fontWeight: 600, color: 'var(--cw-heading)' }}>{app.userId?.name || 'Unknown'}</p>
                       <p className="cw-field-hint">{app.userId?.email}</p>
@@ -208,7 +208,9 @@ export default function UnderwritingListPage() {
                     <td>{app.loanPurpose}</td>
                     <td className="cw-tabular" style={{ fontWeight: 600 }}>{formatINR(app.loanAmount)}</td>
                     <td className="cw-tabular">{app.creditScore || '—'}</td>
-                    <td className="cw-tabular">{formatPercent(app.dtiRatio)}</td>
+                    <td className="cw-tabular">
+                      <span>{formatPercent(app.dtiRatio)}</span>
+                    </td>
                     <td>
                       {app.riskLevel ? <StatusBadge status={app.riskLevel} /> : <span className="cw-field-hint">Unavailable</span>}
                     </td>

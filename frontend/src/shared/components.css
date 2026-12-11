@@ -1,6 +1,7 @@
 /* CreditWise Enterprise UI Component Primitives */
 
 .cw-container {
+  width: 100%;
   max-width: var(--cw-container-max);
   margin: 0 auto;
   padding: 0 var(--cw-space-6);
@@ -674,6 +675,8 @@
 }
 
 .cw-auth-main {
+  width: 100%;
+  min-width: 0;
   display: grid;
   place-items: center;
   padding: 32px 24px;
@@ -681,6 +684,7 @@
 
 .cw-auth-card {
   width: 100%;
+  min-width: 0;
   max-width: 448px;
   background: var(--cw-surface);
   border: 1px solid var(--cw-border);
@@ -726,19 +730,238 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes cw-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cw-enter {
+  animation: cw-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Fintech Key-Value Spec Grid (Stripe / Mercury Dossier Standard) */
+.cw-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cw-border);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-md);
+  overflow: hidden;
+}
+
+.cw-kv-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cw-kv-item {
+  background: var(--cw-surface);
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cw-kv-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cw-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cw-kv-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cw-heading);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+/* Reference ID Chip */
+.cw-id-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--cw-radius-xs);
+  background: var(--cw-surface-muted);
+  border: 1px solid var(--cw-border);
+  font-family: var(--cw-font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cw-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* DTI Gauge with 35% Benchmark Tick */
+.cw-dti-gauge {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--cw-bg-subtle);
+  overflow: visible;
+}
+
+.cw-dti-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.cw-dti-benchmark {
+  position: absolute;
+  left: 35%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--cw-navy);
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+/* ML Feature Impact Row */
+.cw-feature-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 1.4fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cw-border-subtle);
+}
+.cw-feature-row:last-child {
+  border-bottom: none;
+}
+.cw-feature-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cw-bg-subtle);
+  overflow: hidden;
+}
+.cw-feature-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cw-primary);
+}
+
+/* Horizontal Pipeline Tracker */
+.cw-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.cw-pipeline-step {
+  position: relative;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--cw-radius-md);
+  border: 1px solid var(--cw-border);
+  background: var(--cw-surface-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.cw-pipeline-step.done {
+  border-color: var(--cw-success-border);
+  background: var(--cw-success-bg);
+}
+.cw-pipeline-step.active {
+  border-color: var(--cw-primary-border);
+  background: var(--cw-primary-soft);
+}
+.cw-pipeline-step.warn {
+  border-color: var(--cw-warn-border);
+  background: var(--cw-warn-bg);
+}
+
+.cw-divider {
+  height: 1px;
+  background: var(--cw-border-subtle);
+  width: 100%;
+}
+
+/* Fintech Ledger Rows & Connected Metric Strip */
+.cw-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cw-border);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--cw-shadow-xs);
+}
+
+.cw-stat-cell {
+  background: var(--cw-surface);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cw-ledger-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  background: var(--cw-surface);
+  overflow: hidden;
+}
+
+.cw-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--cw-border-subtle);
+  transition: background-color 0.14s ease;
+}
+
+.cw-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.cw-ledger-row:hover {
+  background: var(--cw-surface-hover);
+}
+
+.cw-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--cw-secondary);
+  cursor: pointer;
+}
+
+.cw-checkbox-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--cw-primary);
+  cursor: pointer;
+}
+
 @media (max-width: 1024px) {
-  .cw-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-grid-4, .cw-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cw-split-grid, .cw-split-equal { grid-template-columns: 1fr; }
-  .cw-stepper-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cw-auth-split { grid-template-columns: 1fr; }
+  .cw-split-grid, .cw-split-equal { grid-template-columns: minmax(0, 1fr); }
+  .cw-stepper-rail, .cw-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-kv-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-auth-split { grid-template-columns: minmax(0, 1fr); }
   .cw-auth-aside { display: none; }
 }
 
 @media (max-width: 640px) {
   .cw-container { padding: 0 16px; }
-  .cw-grid-2, .cw-grid-3, .cw-grid-4 { grid-template-columns: 1fr; }
-  .cw-stepper-rail { grid-template-columns: 1fr; }
-  .cw-auth-card { padding: 24px 20px; }
+  .cw-grid-2, .cw-grid-3, .cw-grid-4, .cw-kv-grid, .cw-kv-grid-3, .cw-stat-strip { grid-template-columns: minmax(0, 1fr); }
+  .cw-stepper-rail, .cw-pipeline { grid-template-columns: minmax(0, 1fr); }
+  .cw-auth-main { padding: 20px 14px; }
+  .cw-auth-card { padding: 22px 18px; }
   .cw-card { padding: 18px; }
+  .cw-feature-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cw-ledger-row { flex-direction: column; align-items: flex-start; }
 }

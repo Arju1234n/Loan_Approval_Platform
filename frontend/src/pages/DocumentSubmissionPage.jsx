@@ -21,6 +21,7 @@ export default function DocumentSubmissionPage() {
   const [selectedAppId, setSelectedAppId] = useState(initialAppId)
   const [docType, setDocType] = useState('income_proof')
   const [file, setFile] = useState(null)
+  const [dragOver, setDragOver] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
@@ -101,12 +102,12 @@ export default function DocumentSubmissionPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Protected Document Vault</p>
+          <p className="cw-page-eyebrow">Verification Files</p>
           <h1 className="cw-page-title">Document Submission</h1>
-          <p className="cw-page-sub">Attach signature-verified verification files (PDF, PNG, JPG up to 5 MB).</p>
+          <p className="cw-page-sub">Upload income proofs, bank statements, or collateral files in PDF, PNG or JPG format (up to 5 MB).</p>
         </div>
         <span className="cw-badge cw-badge-success">
-          <ShieldCheck size={13} /> Owner &amp; Underwriter Scoped
+          <ShieldCheck size={13} /> Private &amp; Scoped
         </span>
       </div>
 
@@ -133,7 +134,19 @@ export default function DocumentSubmissionPage() {
             </Select>
           </FormField>
 
-          <div className="cw-upload-zone">
+          <div
+            className="cw-upload-zone"
+            style={dragOver ? { borderColor: 'var(--cw-primary)', background: 'var(--cw-primary-soft)' } : undefined}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragOver(false)
+              setUploadError('')
+              const dropped = e.dataTransfer?.files?.[0] || null
+              if (dropped) setFile(dropped)
+            }}
+          >
             <label htmlFor="doc-file" className="cw-label">
               <FileUp size={15} style={{ color: 'var(--cw-primary)' }} /> Select Verification File
             </label>

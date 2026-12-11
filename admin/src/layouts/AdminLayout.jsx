@@ -26,11 +26,11 @@ const GOV_LINKS = [
 ]
 
 const CRUMB_MAP = {
-  '': 'Executive Dashboard',
+  '': 'Portfolio Overview',
   underwriting: 'Loan Underwriting',
-  applicants: 'Applicant Management',
+  applicants: 'Applicants',
   analytics: 'Analytics & Fairness',
-  'audit-logs': 'Immutable Audit Logs',
+  'audit-logs': 'Audit Logs',
   settings: 'System Settings',
 }
 
@@ -298,7 +298,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="ops-main-content">
+        <main className="ops-main-content cw-enter">
           <Outlet />
         </main>
       </div>

@@ -34,9 +34,9 @@ export default function ProfilePage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Account Settings</p>
-          <h1 className="cw-page-title">Profile &amp; Account Settings</h1>
-          <p className="cw-page-sub">Manage your contact details and account security preferences.</p>
+          <p className="cw-page-eyebrow">Account</p>
+          <h1 className="cw-page-title">Profile &amp; Settings</h1>
+          <p className="cw-page-sub">Keep your contact details current for underwriting communications and verification.</p>
         </div>
       </div>
 
@@ -77,21 +77,22 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="cw-card-muted">
-            <span className="cw-field-hint">Account Role</span>
-            <p style={{ fontWeight: 600, marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--cw-heading)' }}>
-              <ShieldCheck size={15} style={{ color: 'var(--cw-primary)' }} /> Customer Applicant
-            </p>
-          </div>
-
-          {user?.address && (
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Address on File</span>
-              <p style={{ fontWeight: 500, marginTop: 4, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.86rem' }}>
-                <MapPin size={14} style={{ color: 'var(--cw-text-muted)', flexShrink: 0 }} /> {user.address}
-              </p>
+          <div className="cw-kv-grid" style={{ gridTemplateColumns: '1fr' }}>
+            <div className="cw-kv-item">
+              <span className="cw-kv-label">Account Role</span>
+              <span className="cw-kv-value" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.9rem' }}>
+                <ShieldCheck size={15} style={{ color: 'var(--cw-primary)' }} /> Customer Applicant
+              </span>
             </div>
-          )}
+            {user?.address && (
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Address on File</span>
+                <span className="cw-kv-value" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.86rem', fontWeight: 500 }}>
+                  <MapPin size={14} style={{ color: 'var(--cw-text-muted)', flexShrink: 0 }} /> {user.address}
+                </span>
+              </div>
+            )}
+          </div>
 
           <div style={{ paddingTop: 12, borderTop: '1px solid var(--cw-border-subtle)' }}>
             <Link to="/forgot-password" className="cw-btn cw-btn-secondary cw-btn-sm">

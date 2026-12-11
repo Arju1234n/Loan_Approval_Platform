@@ -15,10 +15,10 @@ function getMilestones(app) {
   const needsInfo = app.status === 'info_requested'
   const underReview = app.status === 'under_review' || decided || needsInfo
   return [
-    { label: 'Submitted & Affordability Scored', done: true },
-    { label: 'Underwriting Queue Review', done: underReview },
-    { label: needsInfo ? 'Additional Info Requested' : 'Verification & Documentation', done: decided || !needsInfo },
-    { label: decided ? (app.status === 'approved' ? 'Approved' : 'Declined') : 'Final Underwriting Decision', done: decided },
+    { label: 'Application Submitted', done: true },
+    { label: 'Underwriting Review', done: underReview },
+    { label: needsInfo ? 'Additional Info Requested' : 'Document Verification', done: decided || !needsInfo },
+    { label: decided ? (app.status === 'approved' ? 'Approved' : 'Declined') : 'Final Decision', done: decided },
   ]
 }
 
@@ -35,11 +35,11 @@ export default function StatusTrackingPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Live Milestone Tracker</p>
-          <h1 className="cw-page-title">Application Status Tracking</h1>
-          <p className="cw-page-sub">Real-time progress across underwriting stages for all your submitted loan requests.</p>
+          <p className="cw-page-eyebrow">Application Tracking</p>
+          <h1 className="cw-page-title">Track Your Applications</h1>
+          <p className="cw-page-sub">Follow each application from submission through specialist review and final decision.</p>
         </div>
-        <Link to="/apply" className="cw-btn cw-btn-primary">New Application</Link>
+        <Link to="/apply" className="cw-btn cw-btn-primary">Apply for Loan</Link>
       </div>
 
       {(!apps || apps.length === 0) ? (
@@ -54,11 +54,16 @@ export default function StatusTrackingPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {apps.map((app) => {
             const milestones = getMilestones(app)
+            const completedCount = milestones.filter((m) => m.done).length
+            const pct = Math.round((completedCount / milestones.length) * 100)
             return (
               <Card key={app._id}>
-                <div className="cw-card-header" style={{ marginBottom: 16 }}>
+                <div className="cw-card-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <span className="cw-mono cw-badge cw-badge-neutral">#{app._id.slice(-8).toUpperCase()}</span>
+                    <div className="cw-row-center" style={{ gap: 8 }}>
+                      <span className="cw-id-chip">#{app._id.slice(-8).toUpperCase()}</span>
+                      <span className="cw-mono cw-field-hint">{completedCount} of {milestones.length} stages ({pct}%)</span>
+                    </div>
                     <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 8 }}>
                       {app.loanPurpose} Loan &mdash; <span className="cw-tabular">{formatINR(app.loanAmount)}</span> ({app.loanTerm} months)
                     </h2>
@@ -75,6 +80,17 @@ export default function StatusTrackingPage() {
                   </div>
                 </div>
 
+                <div className="cw-meter-track" style={{ height: 5, marginBottom: 16 }} aria-hidden="true">
+                  <div
+                    style={{
+                      width: `${pct}%`,
+                      height: '100%',
+                      background: app.status === 'rejected' ? 'var(--cw-danger-solid)' : (app.status === 'approved' ? 'var(--cw-success-solid)' : 'var(--cw-primary)'),
+                      transition: 'width 0.25s ease',
+                    }}
+                  />
+                </div>
+
                 {app.status === 'info_requested' && (
                   <div className="cw-alert cw-alert-warn" style={{ marginBottom: 16 }}>
                     <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -85,27 +101,20 @@ export default function StatusTrackingPage() {
                   </div>
                 )}
 
-                <div className="cw-grid-4">
+                <div className="cw-pipeline">
                   {milestones.map((m, idx) => (
                     <div
                       key={m.label}
-                      className="cw-card-muted"
-                      style={{
-                        borderColor: m.done ? 'var(--cw-success-border)' : 'var(--cw-border)',
-                        background: m.done ? 'var(--cw-success-bg)' : 'var(--cw-surface-muted)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                      }}
+                      className={`cw-pipeline-step${m.done ? ' done' : (app.status === 'info_requested' && idx === 2 ? ' warn' : '')}`}
                     >
                       {m.done ? (
-                        <CheckCircle2 size={17} style={{ color: 'var(--cw-success-solid)', flexShrink: 0 }} />
+                        <CheckCircle2 size={17} style={{ color: 'var(--cw-success-solid)', flexShrink: 0, marginTop: 2 }} />
                       ) : (
-                        <Clock size={17} style={{ color: 'var(--cw-text-muted)', flexShrink: 0 }} />
+                        <Clock size={17} style={{ color: 'var(--cw-text-muted)', flexShrink: 0, marginTop: 2 }} />
                       )}
                       <div>
                         <p className="cw-mono" style={{ fontSize: '0.68rem', color: 'var(--cw-text-muted)' }}>STAGE 0{idx + 1}</p>
-                        <p style={{ fontSize: '0.8rem', fontWeight: 600, color: m.done ? 'var(--cw-heading)' : 'var(--cw-text-muted)' }}>
+                        <p style={{ fontSize: '0.82rem', fontWeight: 600, color: m.done ? 'var(--cw-heading)' : 'var(--cw-text-muted)', marginTop: 2 }}>
                           {m.label}
                         </p>
                       </div>

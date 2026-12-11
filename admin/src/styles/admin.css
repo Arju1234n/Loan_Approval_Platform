@@ -114,7 +114,7 @@
   background: var(--cw-ops-sidebar-active);
   color: #FFFFFF;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  box-shadow: inset 3px 0 0 #93C5FD, 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
 .ops-nav-pill {

@@ -11,7 +11,7 @@ import ErrorState from '../components/ErrorState'
 import { CardSkeleton, TableSkeleton } from '../components/Skeleton'
 import { Card, CardHeader, StatCard } from '../components/Card'
 
-const RISK_COLORS = ['#12B76A', '#F79009', '#F04438', '#667085']
+const RISK_COLORS = ['#10B981', '#F59E0B', '#EF4444', '#64748B']
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
@@ -72,9 +72,9 @@ export default function ExecutiveDashboardPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Underwriting Operations</p>
-          <h1 className="cw-page-title">Executive Operations Dashboard</h1>
-          <p className="cw-page-sub">Portfolio volume, ML risk distribution, pending queue activity, and governance ledger.</p>
+          <p className="cw-page-eyebrow">Operations</p>
+          <h1 className="cw-page-title">Portfolio &amp; Underwriting Overview</h1>
+          <p className="cw-page-sub">Live application volume, risk tier distribution, active review queue and recent decisions.</p>
         </div>
         <div className="cw-row-center">
           <Link to="/analytics" className="cw-btn cw-btn-secondary">Analytics &amp; Fairness</Link>
@@ -134,8 +134,8 @@ export default function ExecutiveDashboardPage() {
                   <YAxis fontSize={12} allowDecimals={false} stroke="#667085" tickLine={false} axisLine={false} />
                   <Tooltip content={<ChartTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar dataKey="approved" name="Approved" fill="#12B76A" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="rejected" name="Rejected" fill="#F04438" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="approved" name="Approved" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="rejected" name="Rejected" fill="#EF4444" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="other" name="Pending / Review" fill="#2563EB" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -183,17 +183,20 @@ export default function ExecutiveDashboardPage() {
           {recentApplications.length === 0 ? (
             <p className="cw-page-sub">No recent loan submissions to review.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="cw-ledger-list">
               {recentApplications.map((app) => (
                 <Link
                   key={app._id}
                   to={`/underwriting/${app._id}`}
-                  className="cw-card-muted cw-card-interactive cw-row-between"
+                  className="cw-ledger-row"
                 >
-                  <div>
-                    <p style={{ fontWeight: 600, color: 'var(--cw-heading)', fontSize: '0.88rem' }}>
-                      {app.userId?.name || 'Applicant'} &middot; <span className="cw-tabular">{formatINR(app.loanAmount)}</span>
-                    </p>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="cw-row-center" style={{ gap: 8, marginBottom: 4 }}>
+                      <span className="cw-id-chip">#{String(app._id || '').slice(-8).toUpperCase()}</span>
+                      <p style={{ fontWeight: 600, color: 'var(--cw-heading)', fontSize: '0.88rem' }}>
+                        {app.userId?.name || 'Applicant'} &middot; <span className="cw-tabular">{formatINR(app.loanAmount)}</span>
+                      </p>
+                    </div>
                     <p className="cw-field-hint">
                       {app.loanPurpose} &middot; Submitted {formatDate(app.createdAt)}
                     </p>

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { ENDPOINTS } from '../shared/contracts'
 import api from '../services/api'
 import Logo from '../components/Logo'
+import AuthBrandPane from '../components/AuthBrandPane'
 import Button from '../components/Button'
 import { FormField, Input } from '../components/FormField'
 
@@ -54,37 +55,30 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="cw-auth-split">
-      <aside className="cw-auth-aside">
-        <Link to="/">
-          <Logo subtitle="Account Recovery" dark markColor="blue" />
-        </Link>
-        <div style={{ maxWidth: 420 }}>
-          <div className="cw-kpi-icon cw-kpi-icon-blue" style={{ marginBottom: 18 }}>
-            <KeyRound size={18} />
-          </div>
-          <h2 style={{ fontSize: '1.85rem', fontWeight: 700, lineHeight: 1.2 }}>
-            Time-limited encrypted password recovery.
-          </h2>
-          <p style={{ marginTop: 12, color: '#CBD5E1', fontSize: '0.94rem', lineHeight: 1.65 }}>
-            Reset tokens are cryptographically hashed and expire automatically after 15 minutes to keep your financial profile protected.
-          </p>
-        </div>
-        <span style={{ fontSize: '0.8rem', color: '#98A2B3' }}>Customer Portal Security</span>
-      </aside>
+    <div className="cw-login-shell">
+      <AuthBrandPane
+        headline="Your Financial Journey Starts Here."
+        description="Recover access to your CreditWise account using time-limited password reset verification."
+      />
 
-      <main className="cw-auth-main">
-        <div className="cw-auth-card">
+      <main className="cw-login-form-pane">
+        <div className="cw-login-panel">
+          <div className="cw-login-mobile-brand">
+            <Link to="/" aria-label="CreditWise Home" style={{ display: 'inline-block' }}>
+              <Logo subtitle="Digital Lending Platform" />
+            </Link>
+          </div>
+
           <div style={{ marginBottom: 18 }}>
             <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', fontWeight: 600, color: 'var(--cw-primary)' }}>
               <ArrowLeft size={14} /> Back to Sign In
             </Link>
           </div>
 
-          <h1 className="cw-page-title" style={{ fontSize: '1.4rem' }}>
+          <h1 className="cw-login-heading" style={{ fontSize: '1.5rem' }}>
             {mode === 'request' ? 'Reset your password' : 'Set a new password'}
           </h1>
-          <p className="cw-page-sub">
+          <p className="cw-login-desc">
             {mode === 'request'
               ? 'Enter your email address to receive password reset instructions.'
               : 'Provide your reset token and choose a new password.'}
@@ -94,11 +88,12 @@ export default function ForgotPasswordPage() {
           {statusMessage && <div className="cw-alert cw-alert-success" role="status" style={{ marginTop: 16 }}>{statusMessage}</div>}
 
           {mode === 'request' ? (
-            <form onSubmit={handleRequestReset} style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <FormField id="fp-email" label="Email address">
+            <form onSubmit={handleRequestReset} className="cw-login-form" style={{ marginTop: 22, gap: 16 }}>
+              <FormField id="fp-email" label="Email Address">
                 <Input
                   id="fp-email"
                   type="email"
+                  className="cw-login-input"
                   prefix={<Mail size={15} />}
                   placeholder="you@example.com"
                   value={email}
@@ -106,7 +101,7 @@ export default function ForgotPasswordPage() {
                   required
                 />
               </FormField>
-              <Button type="submit" block loading={submitting}>
+              <Button type="submit" block loading={submitting} className="cw-login-submit">
                 {submitting ? 'Sending...' : 'Send Reset Instructions'}
               </Button>
               <Button type="button" variant="secondary" size="sm" block onClick={() => setMode('reset')}>
@@ -114,12 +109,12 @@ export default function ForgotPasswordPage() {
               </Button>
             </form>
           ) : (
-            <form onSubmit={handleCompleteReset} style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <form onSubmit={handleCompleteReset} className="cw-login-form" style={{ marginTop: 22, gap: 16 }}>
               <FormField id="fp-token" label="Reset Token">
                 <Input
                   id="fp-token"
                   type="text"
-                  className="cw-mono"
+                  className="cw-mono cw-login-input"
                   prefix={<KeyRound size={15} />}
                   placeholder="Paste recovery token"
                   value={token}
@@ -131,6 +126,7 @@ export default function ForgotPasswordPage() {
                 <Input
                   id="fp-password"
                   type={showPassword ? 'text' : 'password'}
+                  className="cw-login-input"
                   prefix={<Lock size={15} />}
                   placeholder="Minimum 6 characters"
                   minLength={6}
@@ -149,7 +145,7 @@ export default function ForgotPasswordPage() {
                   )}
                 />
               </FormField>
-              <Button type="submit" block loading={submitting}>
+              <Button type="submit" block loading={submitting} className="cw-login-submit">
                 {submitting ? 'Updating Password...' : 'Update Password'}
               </Button>
               <Button type="button" variant="ghost" size="sm" block onClick={() => setMode('request')}>

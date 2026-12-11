@@ -51,7 +51,7 @@ export default function HistoryPage() {
     {
       key: 'id',
       header: 'Application ID',
-      render: (app) => <span className="cw-mono">#{app._id.slice(-8).toUpperCase()}</span>,
+      render: (app) => <span className="cw-id-chip">#{app._id.slice(-8).toUpperCase()}</span>,
     },
     {
       key: 'purpose',
@@ -93,12 +93,12 @@ export default function HistoryPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Loan Archive</p>
-          <h1 className="cw-page-title">Application History</h1>
-          <p className="cw-page-sub">Complete archive of your CreditWise loan requests ({filtered.length} shown).</p>
+          <p className="cw-page-eyebrow">Applications</p>
+          <h1 className="cw-page-title">Your Loan Applications</h1>
+          <p className="cw-page-sub">Review all submitted requests, filter by status, or open an application for full details ({filtered.length} shown).</p>
         </div>
         <Link to="/apply" className="cw-btn cw-btn-primary">
-          <FilePlus size={15} /> New Application
+          <FilePlus size={15} /> Apply for Loan
         </Link>
       </div>
 
@@ -131,6 +131,23 @@ export default function HistoryPage() {
           style={{ maxWidth: 400 }}
         />
       </Card>
+
+      {filtered.length > 0 && (
+        <div className="cw-kv-grid cw-kv-grid-3">
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Matching Records</span>
+            <span className="cw-kv-value">{filtered.length}</span>
+          </div>
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Combined Requested Volume</span>
+            <span className="cw-kv-value">{formatINR(filtered.reduce((s, a) => s + Number(a.loanAmount || 0), 0))}</span>
+          </div>
+          <div className="cw-kv-item">
+            <span className="cw-kv-label">Approved in Selection</span>
+            <span className="cw-kv-value">{filtered.filter((a) => a.status === 'approved').length}</span>
+          </div>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState

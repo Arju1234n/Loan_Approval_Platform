@@ -5,9 +5,8 @@ import ProtectedRoute from '../routes/ProtectedRoute'
 import GuestRoute from '../routes/GuestRoute'
 import PageLoader from '../components/PageLoader'
 import ErrorBoundary from '../components/ErrorBoundary'
+import LoginPage from '../pages/LoginPage'
 
-const LandingPage = lazy(() => import('../pages/LandingPage'))
-const LoginPage = lazy(() => import('../pages/LoginPage'))
 const RegisterPage = lazy(() => import('../pages/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'))
 const DashboardPage = lazy(() => import('../pages/DashboardPage'))
@@ -17,6 +16,7 @@ const HistoryPage = lazy(() => import('../pages/HistoryPage'))
 const ApplicationDetailsPage = lazy(() => import('../pages/ApplicationDetailsPage'))
 const DocumentSubmissionPage = lazy(() => import('../pages/DocumentSubmissionPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
+const CalculatorsPage = lazy(() => import('../pages/CalculatorsPage'))
 const ProfilePage = lazy(() => import('../pages/ProfilePage'))
 const HelpSupportPage = lazy(() => import('../pages/HelpSupportPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
@@ -26,7 +26,7 @@ export default function App() {
     <ErrorBoundary>
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<GuestRoute><LoginPage /></GuestRoute>} />
           <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -40,6 +40,7 @@ export default function App() {
             <Route path="/result/:id" element={<ApplicationDetailsPage />} />
             <Route path="/documents" element={<DocumentSubmissionPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/calculators" element={<CalculatorsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/support" element={<HelpSupportPage />} />
           </Route>

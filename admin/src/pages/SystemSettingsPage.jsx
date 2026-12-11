@@ -79,9 +79,9 @@ export default function SystemSettingsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Platform Administration</p>
-          <h1 className="cw-page-title">System Settings &amp; Service Health</h1>
-          <p className="cw-page-sub">Manage notification controls, role permissions, administrator accounts, and service telemetry.</p>
+          <p className="cw-page-eyebrow">Administration</p>
+          <h1 className="cw-page-title">System Settings &amp; Health</h1>
+          <p className="cw-page-sub">Configure underwriting thresholds, decision alerts, role capabilities and service status.</p>
         </div>
       </div>
 
@@ -180,7 +180,13 @@ export default function SystemSettingsPage() {
                 <tr key={r.role}>
                   <td className="cw-mono">{r.role}</td>
                   <td style={{ fontWeight: 600, color: 'var(--cw-heading)' }}>{r.label}</td>
-                  <td>{r.permissions.join(', ')}</td>
+                  <td>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {r.permissions.map((perm) => (
+                        <span key={perm} className="cw-badge cw-badge-neutral cw-mono">{perm}</span>
+                      ))}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -34,25 +34,25 @@ export default function AdminLoginPage() {
   return (
     <div className="cw-auth-split">
       <aside className="cw-auth-aside">
-        <Logo subtitle="Enterprise Underwriting Suite" dark />
+        <Logo subtitle="Operations Console" dark />
 
         <div style={{ maxWidth: 430 }}>
-          <span className="cw-badge cw-badge-info" style={{ marginBottom: 18 }}>Restricted Access</span>
+          <span className="cw-badge cw-badge-info" style={{ marginBottom: 18 }}>Staff Access</span>
           <h2 style={{ fontSize: '1.95rem', fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
-            Banking underwriting, audit governance, and risk analytics.
+            Underwriting operations, risk review and portfolio analytics.
           </h2>
           <p style={{ marginTop: 14, color: '#CBD5E1', fontSize: '0.94rem', lineHeight: 1.65 }}>
-            Isolated operations environment with server-enforced administrator RBAC, immutable decision ledgers, and calibrated ML decision support.
+            Dedicated workspace for lending officers and risk analysts with role-based access, document inspection and decision logging.
           </p>
 
           <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 13 }}>
             {[
-              'Automatic JWT expiration & dedicated cw_admin_token isolation',
-              'Mandatory written rationale required on every lending decision',
-              'Append-only AdminLog audit trail enforced at database layer',
+              'Separate administrator authentication and automatic session expiry',
+              'Written decision notes required on every application action',
+              'Complete audit history across approvals, declines and exports',
             ].map((item) => (
               <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: '0.86rem', color: '#E4E7EC' }}>
-                <CheckCircle2 size={16} style={{ color: '#12B76A', flexShrink: 0 }} />
+                <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0 }} />
                 <span>{item}</span>
               </div>
             ))}
@@ -60,18 +60,18 @@ export default function AdminLoginPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: '#98A2B3' }}>
-          <Lock size={14} /> Customer accounts are automatically blocked from admin endpoints
+          <Lock size={14} /> Customer accounts cannot sign in to operations endpoints
         </div>
       </aside>
 
       <main className="cw-auth-main">
         <div className="cw-auth-card">
           <div style={{ marginBottom: 20 }}>
-            <Logo subtitle="Restricted Underwriting Portal" markColor="navy" />
+            <Logo subtitle="Operations Console" markColor="navy" />
           </div>
 
           <h1 className="cw-page-title" style={{ fontSize: '1.4rem' }}>Administrator Sign In</h1>
-          <p className="cw-page-sub">Authorized staff only. Sessions expire automatically on JWT timeout.</p>
+          <p className="cw-page-sub">Authorized staff only. Sign in with your operations credentials.</p>
 
           {error && (
             <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 16 }}>

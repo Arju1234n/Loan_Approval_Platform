@@ -1,5 +1,5 @@
 /* CreditWise Enterprise Fintech Design System Tokens
- * Cohesive visual system shared across Customer Banking Portal and Admin Operations Console.
+ * Cohesive visual identity shared across Customer Banking Portal and Admin Operations Console.
  */
 
 :root {
@@ -28,87 +28,87 @@
   --cw-space-10: 40px;
   --cw-space-12: 48px;
 
-  /* Radii (12px - 16px enterprise card standard) */
-  --cw-radius-xs: 6px;
-  --cw-radius-sm: 8px;
-  --cw-radius-md: 12px;
-  --cw-radius-lg: 14px;
-  --cw-radius-xl: 16px;
+  /* Radii (crisp commercial fintech geometry) */
+  --cw-radius-xs: 5px;
+  --cw-radius-sm: 7px;
+  --cw-radius-md: 9px;
+  --cw-radius-lg: 11px;
+  --cw-radius-xl: 14px;
   --cw-radius-full: 9999px;
 
-  /* Exact Fintech Color Palette */
-  --cw-navy: #101828;          /* Primary Ink / Institutional Dark */
-  --cw-navy-900: #0C111D;
-  --cw-navy-800: #1D2939;
-  --cw-secondary: #344054;     /* Secondary Charcoal */
-  --cw-slate: #475467;
-  --cw-blue: #2563EB;          /* Accent Interactive Blue */
-  --cw-blue-hover: #1D4ED8;
+  /* Fintech Palette (Mercury & Stripe Precision) */
+  --cw-navy: #0F172A;          /* Primary Ink / Institutional Dark */
+  --cw-navy-900: #090F1D;
+  --cw-navy-800: #1E293B;
+  --cw-secondary: #334155;
+  --cw-slate: #475569;
+  --cw-blue: #1D4ED8;          /* Sophisticated Cobalt Accent */
+  --cw-blue-hover: #1E40AF;
   --cw-blue-soft: #EFF6FF;
   --cw-blue-border: #BFDBFE;
 
-  --cw-bg: #F8FAFC;            /* App Background */
-  --cw-bg-subtle: #F1F5F9;
-  --cw-surface: #FFFFFF;       /* Card Surface */
-  --cw-surface-muted: #F9FAFB;
-  --cw-surface-hover: #F2F4F7;
+  --cw-bg: #F8F9FB;            /* Warm Off-White Banking Canvas */
+  --cw-bg-subtle: #EEF1F6;
+  --cw-surface: #FFFFFF;       /* Crisp Elevated Card Surface */
+  --cw-surface-muted: #F9FAFC;
+  --cw-surface-hover: #F2F4F8;
 
-  --cw-border: #E4E7EC;        /* Structural Border */
-  --cw-border-subtle: #F2F4F7;
-  --cw-border-strong: #D0D5DD;
+  --cw-border: #E4E7EC;        /* Clean Hairline Border */
+  --cw-border-subtle: #F1F3F7;
+  --cw-border-strong: #CBD5E1;
 
-  --cw-heading: #101828;
-  --cw-text: #344054;
-  --cw-text-secondary: #475467;
-  --cw-text-muted: #667085;
+  --cw-heading: #0F172A;
+  --cw-text: #334155;
+  --cw-text-secondary: #475569;
+  --cw-text-muted: #64748B;
 
-  --cw-primary: #2563EB;
-  --cw-primary-hover: #1D4ED8;
+  --cw-primary: #1D4ED8;
+  --cw-primary-hover: #1E40AF;
   --cw-primary-soft: #EFF6FF;
   --cw-primary-border: #BFDBFE;
-  --cw-accent: #2563EB;
+  --cw-accent: #1D4ED8;
 
   /* Semantic Status Colors */
-  --cw-success-solid: #12B76A;
-  --cw-success: #027A48;
-  --cw-success-bg: #ECFDF3;
-  --cw-success-border: #ABEFC6;
+  --cw-success-solid: #059669;
+  --cw-success: #047857;
+  --cw-success-bg: #ECFDF5;
+  --cw-success-border: #A7F3D0;
 
-  --cw-warn-solid: #F79009;
-  --cw-warn: #B54708;
-  --cw-warn-bg: #FFFAEB;
-  --cw-warn-border: #FEDF89;
+  --cw-warn-solid: #D97706;
+  --cw-warn: #B45309;
+  --cw-warn-bg: #FFFBEB;
+  --cw-warn-border: #FDE68A;
 
-  --cw-danger-solid: #F04438;
-  --cw-danger: #B42318;
-  --cw-danger-bg: #FEF3F2;
-  --cw-danger-border: #FECDCA;
+  --cw-danger-solid: #DC2626;
+  --cw-danger: #B91C1C;
+  --cw-danger-bg: #FEF2F2;
+  --cw-danger-border: #FECACA;
 
   --cw-info-solid: #2563EB;
-  --cw-info: #175CD3;
-  --cw-info-bg: #EFF8FF;
-  --cw-info-border: #B2DDFF;
+  --cw-info: #1D4ED8;
+  --cw-info-bg: #EFF6FF;
+  --cw-info-border: #BFDBFE;
 
-  /* Admin Operations Dark Sidebar */
-  --cw-ops-sidebar-bg: #101828;
-  --cw-ops-sidebar-surface: #1D2939;
+  /* Admin Operations Institutional Navy Sidebar */
+  --cw-ops-sidebar-bg: #0F172A;
+  --cw-ops-sidebar-surface: #1E293B;
   --cw-ops-sidebar-border: rgba(255, 255, 255, 0.08);
-  --cw-ops-sidebar-text: #D0D5DD;
-  --cw-ops-sidebar-muted: #98A2B3;
-  --cw-ops-sidebar-active: #2563EB;
+  --cw-ops-sidebar-text: #CBD5E1;
+  --cw-ops-sidebar-muted: #94A3B8;
+  --cw-ops-sidebar-active: #1D4ED8;
 
-  /* Layered Fintech Elevation */
-  --cw-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --cw-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.03);
-  --cw-shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.07), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
-  --cw-shadow-lg: 0 16px 32px -6px rgba(16, 24, 40, 0.12), 0 6px 12px -4px rgba(16, 24, 40, 0.05);
+  /* Hairline Elevation (No bloated blurs) */
+  --cw-shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.04);
+  --cw-shadow-sm: 0 1px 3px rgba(11, 18, 32, 0.06), 0 1px 2px rgba(11, 18, 32, 0.03);
+  --cw-shadow-md: 0 6px 16px -4px rgba(11, 18, 32, 0.08), 0 2px 4px -2px rgba(11, 18, 32, 0.04);
+  --cw-shadow-lg: 0 16px 32px -8px rgba(11, 18, 32, 0.12), 0 4px 10px -4px rgba(11, 18, 32, 0.05);
 
   /* Focus Ring */
-  --cw-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  --cw-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.16);
 
   /* Shell Metrics */
-  --cw-sidebar-w: 264px;
-  --cw-sidebar-collapsed-w: 76px;
+  --cw-sidebar-w: 256px;
+  --cw-sidebar-collapsed-w: 72px;
   --cw-topbar-h: 64px;
   --cw-container-max: 1240px;
 }
@@ -120,14 +120,21 @@
 }
 
 html, body, #root {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   background: var(--cw-bg);
   color: var(--cw-text);
   font-family: var(--cw-font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+img, svg {
+  max-width: 100%;
 }
 
 a {
@@ -164,4 +171,13 @@ button, input, select, textarea {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

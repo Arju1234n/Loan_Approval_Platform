@@ -195,6 +195,9 @@ export default function ApplyPage() {
 
   const combinedIncome = Number(form.income || 0) + Number(form.coApplicantIncome || 0)
   const creditBand = getCreditBand(Number(form.creditScore))
+  const progressPct = Math.round(((step + 1) / STEPS.length) * 100)
+  const monthlyObligations = Number(form.monthlyDebtObligations || 0)
+  const disposableAfterEmi = Math.max(0, combinedIncome - estimatedEmi - monthlyObligations)
   const dtiColor = dtiPreview === null ? 'var(--cw-primary)'
     : dtiPreview <= 0.35 ? 'var(--cw-success-solid)'
     : dtiPreview < 0.5 ? 'var(--cw-warn-solid)'
@@ -204,13 +207,17 @@ export default function ApplyPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Guided Lending Intake</p>
-          <h1 className="cw-page-title">New Loan Application</h1>
-          <p className="cw-page-sub">Complete all four sections carefully. Authoritative DTI and risk scoring are verified on the server upon submission.</p>
+          <p className="cw-page-eyebrow">Loan Application</p>
+          <h1 className="cw-page-title">Apply for a Loan</h1>
+          <p className="cw-page-sub">Complete these four short steps. You can preview your monthly payment and affordability before submitting.</p>
         </div>
         <span className="cw-badge cw-badge-info">
-          <ShieldCheck size={13} /> Step {step + 1} of {STEPS.length}
+          <ShieldCheck size={13} /> Step {step + 1} of {STEPS.length} ({progressPct}%)
         </span>
+      </div>
+
+      <div className="cw-meter-track" style={{ height: 5 }} aria-hidden="true">
+        <div style={{ width: `${progressPct}%`, height: '100%', background: 'var(--cw-primary)', transition: 'width 0.25s ease' }} />
       </div>
 
       <ProgressStepper steps={STEPS} currentStep={step} />
@@ -394,37 +401,37 @@ export default function ApplyPage() {
                 </FormField>
               </div>
 
-              <div className="cw-card-muted">
-                <div className="cw-row-between" style={{ marginBottom: 14 }}>
+              <div className="cw-stack" style={{ gap: 12 }}>
+                <div className="cw-row-between">
                   <h3 style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--cw-heading)' }}>
                     Review Before Submission
                   </h3>
                   <span className="cw-badge cw-badge-info">Ready for Server Verification</span>
                 </div>
-                <div className="cw-grid-2">
-                  <div>
-                    <span className="cw-field-hint">Borrower Profile</span>
-                    <p style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--cw-heading)' }}>
+                <div className="cw-kv-grid">
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Borrower Profile</span>
+                    <span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>
                       {form.employmentStatus} ({form.employerCategory}) &middot; {form.propertyArea}
-                    </p>
+                    </span>
                   </div>
-                  <div>
-                    <span className="cw-field-hint">Combined Monthly Income</span>
-                    <p className="cw-tabular" style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--cw-heading)' }}>
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Combined Monthly Income</span>
+                    <span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>
                       {formatINR(combinedIncome)}/mo
-                    </p>
+                    </span>
                   </div>
-                  <div>
-                    <span className="cw-field-hint">Credit Score &amp; Savings</span>
-                    <p className="cw-tabular" style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--cw-heading)' }}>
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Credit Score &amp; Savings</span>
+                    <span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>
                       {form.creditScore} &middot; {formatINR(form.savings)}
-                    </p>
+                    </span>
                   </div>
-                  <div>
-                    <span className="cw-field-hint">Requested Loan &amp; Collateral</span>
-                    <p className="cw-tabular" style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--cw-heading)' }}>
+                  <div className="cw-kv-item">
+                    <span className="cw-kv-label">Requested Loan &amp; Collateral</span>
+                    <span className="cw-kv-value" style={{ fontSize: '0.88rem' }}>
                       {form.loanPurpose} &middot; {formatINR(form.loanAmount || 0)} ({form.loanTerm}m) &middot; Coll: {formatINR(form.collateralValue)}
-                    </p>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -463,17 +470,27 @@ export default function ApplyPage() {
           <h2 className="cw-card-title" style={{ fontSize: '1.1rem' }}>Debt-to-Income &amp; EMI</h2>
 
           <div className="cw-stack" style={{ gap: 14, marginTop: 16 }}>
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Combined Monthly Income</span>
-              <p className="cw-tabular" style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 2 }}>
-                {formatINR(combinedIncome)}/mo
-              </p>
-            </div>
-            <div className="cw-card-muted">
-              <span className="cw-field-hint">Estimated Monthly EMI</span>
-              <p className="cw-tabular" style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--cw-heading)', marginTop: 2 }}>
-                {formatINR(estimatedEmi)}/mo
-              </p>
+            <div className="cw-kv-grid" style={{ gridTemplateColumns: '1fr' }}>
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Combined Monthly Income</span>
+                <span className="cw-kv-value" style={{ fontSize: '1.25rem' }}>{formatINR(combinedIncome)}/mo</span>
+              </div>
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Estimated Monthly EMI</span>
+                <span className="cw-kv-value" style={{ fontSize: '1.25rem', color: 'var(--cw-primary)' }}>{formatINR(estimatedEmi)}/mo</span>
+              </div>
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Est. Total Repayment ({Number(form.loanTerm || 0)} mo)</span>
+                <span className="cw-kv-value" style={{ fontSize: '0.96rem' }}>
+                  {estimatedEmi > 0 ? formatINR(estimatedEmi * Math.max(Number(form.loanTerm || 1), 1)) : '—'}
+                </span>
+              </div>
+              <div className="cw-kv-item">
+                <span className="cw-kv-label">Remaining Monthly Cushion</span>
+                <span className="cw-kv-value" style={{ fontSize: '0.96rem', color: combinedIncome > 0 ? 'var(--cw-success)' : 'var(--cw-text-muted)' }}>
+                  {combinedIncome > 0 ? `${formatINR(disposableAfterEmi)}/mo` : '—'}
+                </span>
+              </div>
             </div>
             <div className="cw-card-muted">
               <div className="cw-row-between" style={{ marginBottom: 8 }}>
@@ -482,8 +499,12 @@ export default function ApplyPage() {
                   {dtiPreview !== null ? formatPercent(dtiPreview) : '—'}
                 </strong>
               </div>
-              <div className="cw-meter-track">
-                <div style={{ width: `${Math.min(100, (dtiPreview || 0) * 100)}%`, height: '100%', background: dtiColor, transition: 'width 0.2s ease' }} />
+              <div className="cw-dti-gauge">
+                <div
+                  className="cw-dti-fill"
+                  style={{ width: `${Math.min(100, (dtiPreview || 0) * 100)}%`, background: dtiColor }}
+                />
+                <span className="cw-dti-benchmark" title="35% DTI target benchmark" aria-hidden="true" />
               </div>
               <p className="cw-field-hint" style={{ marginTop: 8 }}>
                 Underwriters target &le; 35% DTI for optimal repayment capacity.

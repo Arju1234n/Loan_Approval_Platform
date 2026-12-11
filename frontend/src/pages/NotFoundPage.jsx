@@ -18,6 +18,7 @@ export default function NotFoundPage() {
         <div style={{ marginTop: 24, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to="/" className="cw-btn cw-btn-secondary">Home</Link>
           <Link to="/dashboard" className="cw-btn cw-btn-primary">Dashboard</Link>
+          <Link to="/support" className="cw-btn cw-btn-ghost">Help &amp; Support</Link>
         </div>
       </div>
     </div>
