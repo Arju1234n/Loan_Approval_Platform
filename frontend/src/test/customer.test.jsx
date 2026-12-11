@@ -46,12 +46,11 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /A Smarter Way to Move Forward\./i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Your Financial Goals\. A Clearer Path Forward\./i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
     expect(screen.getByText(/Sign in to access your CreditWise account\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Simple loan application\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Transparent application tracking\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Secure document management\./i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Apply for a Loan/i })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: /Estimate Monthly Payments/i })).toHaveAttribute('href', '#calculator')
     expect(screen.getByLabelText(/Remember Me/i)).toBeChecked()
 
     // Switch to Loan Eligibility tab inside interactive calculators

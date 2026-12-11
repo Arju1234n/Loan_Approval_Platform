@@ -161,16 +161,24 @@
 
 .cw-landing-hero,
 .cw-landing-fold {
-  padding: 40px 0 44px;
-  background: var(--cw-bg);
+  padding: 44px 0 52px;
+  background: #FAF9F6;
   border-bottom: 1px solid var(--cw-border);
 }
 
 .cw-hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 52px;
   align-items: center;
+}
+
+.cw-hero-grid > *,
+.cw-feature-row-split > *,
+.cw-trust-editorial > *,
+.cw-faq-editorial > *,
+.cw-steps-track > * {
+  min-width: 0;
 }
 
 .cw-landing-visual-desktop {
@@ -178,11 +186,115 @@
 }
 
 .cw-landing-login-card {
-  padding: 28px;
-  box-shadow: var(--cw-shadow-md);
-  max-width: 440px;
+  padding: 30px;
+  background: #FFFFFF;
+  border: 1px solid var(--cw-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  max-width: 432px;
   width: 100%;
   justify-self: end;
+}
+
+/* Connected 3-Step Editorial Track (No boxy 3-card grid) */
+.cw-steps-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  position: relative;
+}
+
+.cw-step-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cw-step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cw-step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cw-navy);
+  color: #FFFFFF;
+  font-family: var(--cw-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cw-step-connector {
+  flex: 1;
+  height: 1px;
+  background: var(--cw-border-strong);
+}
+
+/* Alternating Visual Product Feature Rows */
+.cw-feature-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.cw-feature-stage {
+  background: #FAF9F6;
+  border: 1px solid var(--cw-border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+/* Navy Calculator Summary Panel */
+.cw-calc-navy-panel {
+  background: var(--cw-navy);
+  color: #F8FAFC;
+  border-radius: 10px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Trust Two-Column Split */
+.cw-trust-editorial {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.cw-trust-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--cw-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.cw-trust-row:first-child {
+  border-top: 1px solid var(--cw-border);
+}
+
+/* Editorial FAQ Rows (Hairline borders, no boxy cards) */
+.cw-faq-editorial {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.cw-faq-line-item {
+  border-bottom: 1px solid var(--cw-border);
+}
+.cw-faq-line-item:first-child {
+  border-top: 1px solid var(--cw-border);
 }
 
 .cw-hero-stage {
@@ -293,7 +405,7 @@
 }
 
 .cw-landing-section {
-  padding: 68px 0;
+  padding: 56px 0;
   border-bottom: 1px solid var(--cw-border);
 }
 
@@ -396,8 +508,13 @@
 }
 
 @media (max-width: 1024px) {
-  .cw-hero-grid, .cw-bento-grid { grid-template-columns: 1fr; gap: 28px; }
-  .cw-landing-login-card { max-width: 520px; justify-self: stretch; }
+  .cw-hero-grid, .cw-bento-grid, .cw-feature-row-split, .cw-trust-editorial, .cw-faq-editorial {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .cw-steps-track { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .cw-step-connector { display: none; }
+  .cw-landing-login-card { max-width: 100%; justify-self: stretch; }
   .cw-trust-grid, .cw-journey-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-shell { grid-template-columns: 1fr; }
   .cw-sidebar {
@@ -643,9 +760,13 @@
 
 @media (max-width: 640px) {
   .cw-landing-nav-links { display: none !important; }
+  .cw-landing-header .cw-brand-sub { display: none; }
   .cw-topbar-badge { display: none !important; }
-  .cw-landing-hero { padding: 40px 0 44px; }
-  .cw-landing-section { padding: 44px 0; }
-  .cw-trust-grid, .cw-journey-rail, .cw-float-strip { grid-template-columns: 1fr; }
+  .cw-landing-hero, .cw-landing-fold { padding: 24px 0 32px; }
+  .cw-landing-section { padding: 38px 0; }
+  .cw-landing-login-card { padding: 22px 18px; }
+  .cw-feature-stage { padding: 16px; }
+  .cw-calc-navy-panel { padding: 18px; }
+  .cw-trust-grid, .cw-journey-rail, .cw-float-strip { grid-template-columns: minmax(0, 1fr); }
   .cw-hero-preview-card { padding: 18px; }
 }

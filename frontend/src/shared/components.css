@@ -1,6 +1,7 @@
 /* CreditWise Enterprise UI Component Primitives */
 
 .cw-container {
+  width: 100%;
   max-width: var(--cw-container-max);
   margin: 0 auto;
   padding: 0 var(--cw-space-6);
@@ -674,6 +675,8 @@
 }
 
 .cw-auth-main {
+  width: 100%;
+  min-width: 0;
   display: grid;
   place-items: center;
   padding: 32px 24px;
@@ -681,6 +684,7 @@
 
 .cw-auth-card {
   width: 100%;
+  min-width: 0;
   max-width: 448px;
   background: var(--cw-surface);
   border: 1px solid var(--cw-border);
@@ -944,19 +948,20 @@
 @media (max-width: 1024px) {
   .cw-grid-4, .cw-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cw-split-grid, .cw-split-equal { grid-template-columns: 1fr; }
+  .cw-split-grid, .cw-split-equal { grid-template-columns: minmax(0, 1fr); }
   .cw-stepper-rail, .cw-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-kv-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cw-auth-split { grid-template-columns: 1fr; }
+  .cw-auth-split { grid-template-columns: minmax(0, 1fr); }
   .cw-auth-aside { display: none; }
 }
 
 @media (max-width: 640px) {
   .cw-container { padding: 0 16px; }
-  .cw-grid-2, .cw-grid-3, .cw-grid-4, .cw-kv-grid, .cw-kv-grid-3, .cw-stat-strip { grid-template-columns: 1fr; }
-  .cw-stepper-rail, .cw-pipeline { grid-template-columns: 1fr; }
-  .cw-auth-card { padding: 24px 20px; }
+  .cw-grid-2, .cw-grid-3, .cw-grid-4, .cw-kv-grid, .cw-kv-grid-3, .cw-stat-strip { grid-template-columns: minmax(0, 1fr); }
+  .cw-stepper-rail, .cw-pipeline { grid-template-columns: minmax(0, 1fr); }
+  .cw-auth-main { padding: 20px 14px; }
+  .cw-auth-card { padding: 22px 18px; }
   .cw-card { padding: 18px; }
-  .cw-feature-row { grid-template-columns: 1fr; gap: 6px; }
+  .cw-feature-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .cw-ledger-row { flex-direction: column; align-items: flex-start; }
 }

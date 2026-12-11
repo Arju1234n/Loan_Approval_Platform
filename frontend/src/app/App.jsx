@@ -6,7 +6,8 @@ import GuestRoute from '../routes/GuestRoute'
 import PageLoader from '../components/PageLoader'
 import ErrorBoundary from '../components/ErrorBoundary'
 
-const LandingPage = lazy(() => import('../pages/LandingPage'))
+import LandingPage from '../pages/LandingPage'
+
 const LoginPage = lazy(() => import('../pages/LoginPage'))
 const RegisterPage = lazy(() => import('../pages/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'))
