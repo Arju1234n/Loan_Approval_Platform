@@ -207,9 +207,9 @@ export default function ApplyPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Guided Lending Intake</p>
-          <h1 className="cw-page-title">New Loan Application</h1>
-          <p className="cw-page-sub">Complete all four sections carefully. Authoritative DTI and risk scoring are verified on the server upon submission.</p>
+          <p className="cw-page-eyebrow">Loan Application</p>
+          <h1 className="cw-page-title">Apply for a Loan</h1>
+          <p className="cw-page-sub">Complete these four short steps. You can preview your monthly payment and affordability before submitting.</p>
         </div>
         <span className="cw-badge cw-badge-info">
           <ShieldCheck size={13} /> Step {step + 1} of {STEPS.length} ({progressPct}%)

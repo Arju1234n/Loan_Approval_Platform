@@ -34,9 +34,9 @@ export default function ProfilePage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Account Settings</p>
-          <h1 className="cw-page-title">Profile &amp; Account Settings</h1>
-          <p className="cw-page-sub">Manage your contact details and account security preferences.</p>
+          <p className="cw-page-eyebrow">Account</p>
+          <h1 className="cw-page-title">Profile &amp; Settings</h1>
+          <p className="cw-page-sub">Keep your contact details current for underwriting communications and verification.</p>
         </div>
       </div>
 

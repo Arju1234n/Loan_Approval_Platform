@@ -102,7 +102,7 @@ describe('Customer Secondary Pages (@creditwise/customer-web)', () => {
         <App />
       </MemoryRouter>,
     )
-    expect(await screen.findByText(/Submitted & Affordability Scored/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Application Submitted/i)).toBeInTheDocument()
 
     renderCustomer(
       <MemoryRouter initialEntries={['/applications/65f999999999999999999999']}>
@@ -110,6 +110,7 @@ describe('Customer Secondary Pages (@creditwise/customer-web)', () => {
       </MemoryRouter>,
     )
     expect(await screen.findByText('Please clarify employer tenure.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Credit Risk Insights/i })).toBeInTheDocument()
     await user.type(screen.getByPlaceholderText(/Describe any additional income details/i), 'Working at current firm for 4 years.')
     await user.click(screen.getByRole('button', { name: /Send Response/i }))
     await waitFor(() => expect(api.post).toHaveBeenCalled())
@@ -147,14 +148,21 @@ describe('Customer Secondary Pages (@creditwise/customer-web)', () => {
     // Ensure API base URL + endpoint contract never produces double /api/api prefix
     expect(`${resolveCustomerApiBase()}${ENDPOINTS.AUTH.REGISTER}`).toBe('/api/v1/auth/register')
 
-    // Register & 404 routes render cleanly
+    // Register, Calculators & 404 routes render cleanly
     renderCustomer(
       <MemoryRouter initialEntries={['/register']}>
         <App />
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Create your account/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Start Your Loan Journey/i })).toBeInTheDocument()
+
+    renderCustomer(
+      <MemoryRouter initialEntries={['/calculators']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('heading', { name: /EMI & Loan Eligibility Calculators/i })).toBeInTheDocument()
 
     renderCustomer(
       <MemoryRouter initialEntries={['/does-not-exist']}>

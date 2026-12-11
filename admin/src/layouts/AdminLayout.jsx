@@ -26,11 +26,11 @@ const GOV_LINKS = [
 ]
 
 const CRUMB_MAP = {
-  '': 'Executive Dashboard',
+  '': 'Portfolio Overview',
   underwriting: 'Loan Underwriting',
-  applicants: 'Applicant Management',
+  applicants: 'Applicants',
   analytics: 'Analytics & Fairness',
-  'audit-logs': 'Immutable Audit Logs',
+  'audit-logs': 'Audit Logs',
   settings: 'System Settings',
 }
 

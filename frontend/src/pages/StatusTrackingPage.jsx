@@ -15,10 +15,10 @@ function getMilestones(app) {
   const needsInfo = app.status === 'info_requested'
   const underReview = app.status === 'under_review' || decided || needsInfo
   return [
-    { label: 'Submitted & Affordability Scored', done: true },
-    { label: 'Underwriting Queue Review', done: underReview },
-    { label: needsInfo ? 'Additional Info Requested' : 'Verification & Documentation', done: decided || !needsInfo },
-    { label: decided ? (app.status === 'approved' ? 'Approved' : 'Declined') : 'Final Underwriting Decision', done: decided },
+    { label: 'Application Submitted', done: true },
+    { label: 'Underwriting Review', done: underReview },
+    { label: needsInfo ? 'Additional Info Requested' : 'Document Verification', done: decided || !needsInfo },
+    { label: decided ? (app.status === 'approved' ? 'Approved' : 'Declined') : 'Final Decision', done: decided },
   ]
 }
 
@@ -35,11 +35,11 @@ export default function StatusTrackingPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Live Milestone Tracker</p>
-          <h1 className="cw-page-title">Application Status Tracking</h1>
-          <p className="cw-page-sub">Real-time progress across underwriting stages for all your submitted loan requests.</p>
+          <p className="cw-page-eyebrow">Application Tracking</p>
+          <h1 className="cw-page-title">Track Your Applications</h1>
+          <p className="cw-page-sub">Follow each application from submission through specialist review and final decision.</p>
         </div>
-        <Link to="/apply" className="cw-btn cw-btn-primary">New Application</Link>
+        <Link to="/apply" className="cw-btn cw-btn-primary">Apply for Loan</Link>
       </div>
 
       {(!apps || apps.length === 0) ? (

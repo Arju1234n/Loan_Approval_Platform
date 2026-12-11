@@ -38,14 +38,21 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     vi.clearAllMocks()
   })
 
-  it('renders public landing page and blocks unauthenticated users from protected dashboard', async () => {
+  it('renders direct-login landing page, blocks unauthenticated users from protected dashboard, and supports calculators', async () => {
+    const user = userEvent.setup()
     renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByText(/Clear, transparent loan applications built around real affordability/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Financing Made Simpler\. Decisions Made Smarter\./i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Remember me on this device/i)).toBeChecked()
+
+    // Switch to Loan Eligibility tab inside interactive calculators
+    await user.click(screen.getByRole('tab', { name: /Loan Eligibility/i }))
+    expect(screen.getByLabelText(/Desired Loan Amount/i)).toBeInTheDocument()
 
     renderWithAuth(
       <MemoryRouter initialEntries={['/dashboard']}>
@@ -53,7 +60,7 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await screen.findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
   })
 
   it('prevents admin role sessions from accessing customer portal routes', async () => {
@@ -63,10 +70,10 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: { _id: 'a1', name: 'Admin', role: 'admin' }, token: 'admin-tok' },
     )
-    expect(await screen.findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
   })
 
-  it('renders redesigned login experience, validates fields, toggles password, and submits credentials', async () => {
+  it('renders login experience, validates fields, toggles password & remember me, and submits credentials', async () => {
     const user = userEvent.setup()
     const loginFn = vi.fn().mockResolvedValue({ _id: 'u1', role: 'user' })
     renderWithAuth(
@@ -76,11 +83,10 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       { user: null, token: null, login: loginFn },
     )
 
-    expect(await screen.findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Sign in to continue to your account\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Your financial journey, made simpler\./i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to continue your financial journey\./i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Forgot password\?/i })).toHaveAttribute('href', '/forgot-password')
-    expect(screen.getByRole('link', { name: /Create borrower account/i })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: /Create Account/i })).toHaveAttribute('href', '/register')
 
     // Validation check on empty submit
     await user.click(screen.getByRole('button', { name: /^Sign In$/i }))
@@ -98,7 +104,7 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     await waitFor(() => expect(loginFn).toHaveBeenCalledWith('asha@example.com', 'Secret@123'))
   })
 
-  it('renders customer dashboard KPIs, status timeline, and recent activity', async () => {
+  it('renders customer dashboard financial overview KPIs, status timeline, and recent activity', async () => {
     api.get.mockImplementation((url) => {
       if (url.includes('/customers/me/dashboard')) {
         return Promise.resolve({
@@ -128,7 +134,8 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText(/Welcome back, Asha/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Your Financial Overview/i })).toBeInTheDocument()
+    expect(screen.getByText(/Welcome, Asha/i)).toBeInTheDocument()
     expect(screen.getByText('Total Applications')).toBeInTheDocument()
     expect(screen.getAllByText('Approved').length).toBeGreaterThan(0)
     expect(screen.getByText(/2 Unread/i)).toBeInTheDocument()

@@ -93,12 +93,12 @@ export default function HistoryPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Loan Archive</p>
-          <h1 className="cw-page-title">Application History</h1>
-          <p className="cw-page-sub">Complete archive of your CreditWise loan requests ({filtered.length} shown).</p>
+          <p className="cw-page-eyebrow">Applications</p>
+          <h1 className="cw-page-title">Your Loan Applications</h1>
+          <p className="cw-page-sub">Review all submitted requests, filter by status, or open an application for full details ({filtered.length} shown).</p>
         </div>
         <Link to="/apply" className="cw-btn cw-btn-primary">
-          <FilePlus size={15} /> New Application
+          <FilePlus size={15} /> Apply for Loan
         </Link>
       </div>
 

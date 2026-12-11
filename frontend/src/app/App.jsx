@@ -19,6 +19,7 @@ const DocumentSubmissionPage = lazy(() => import('../pages/DocumentSubmissionPag
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
 const ProfilePage = lazy(() => import('../pages/ProfilePage'))
 const HelpSupportPage = lazy(() => import('../pages/HelpSupportPage'))
+const CalculatorsPage = lazy(() => import('../pages/CalculatorsPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="/result/:id" element={<ApplicationDetailsPage />} />
             <Route path="/documents" element={<DocumentSubmissionPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/calculators" element={<CalculatorsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/support" element={<HelpSupportPage />} />
           </Route>

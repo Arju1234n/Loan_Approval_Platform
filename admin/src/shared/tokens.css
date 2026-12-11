@@ -28,58 +28,58 @@
   --cw-space-10: 40px;
   --cw-space-12: 48px;
 
-  /* Radii */
-  --cw-radius-xs: 6px;
-  --cw-radius-sm: 8px;
-  --cw-radius-md: 10px;
-  --cw-radius-lg: 12px;
-  --cw-radius-xl: 16px;
+  /* Radii (crisp commercial fintech geometry) */
+  --cw-radius-xs: 5px;
+  --cw-radius-sm: 7px;
+  --cw-radius-md: 9px;
+  --cw-radius-lg: 11px;
+  --cw-radius-xl: 14px;
   --cw-radius-full: 9999px;
 
   /* Fintech Palette (Mercury & Stripe Precision) */
-  --cw-navy: #0B1220;          /* Primary Ink / Institutional Dark */
-  --cw-navy-900: #070D17;
-  --cw-navy-800: #162235;
-  --cw-secondary: #344054;
-  --cw-slate: #475467;
-  --cw-blue: #2563EB;          /* Refined Interactive Blue */
-  --cw-blue-hover: #1D4ED8;
-  --cw-blue-soft: #EFF5FF;
-  --cw-blue-border: #C7DCFF;
+  --cw-navy: #0F172A;          /* Primary Ink / Institutional Dark */
+  --cw-navy-900: #090F1D;
+  --cw-navy-800: #1E293B;
+  --cw-secondary: #334155;
+  --cw-slate: #475569;
+  --cw-blue: #1D4ED8;          /* Sophisticated Cobalt Accent */
+  --cw-blue-hover: #1E40AF;
+  --cw-blue-soft: #EFF6FF;
+  --cw-blue-border: #BFDBFE;
 
-  --cw-bg: #F7F9FC;            /* Soft Neutral Banking Canvas */
-  --cw-bg-subtle: #EEF2F7;
+  --cw-bg: #F8F9FB;            /* Warm Off-White Banking Canvas */
+  --cw-bg-subtle: #EEF1F6;
   --cw-surface: #FFFFFF;       /* Crisp Elevated Card Surface */
-  --cw-surface-muted: #F8FAFC;
-  --cw-surface-hover: #F1F5F9;
+  --cw-surface-muted: #F9FAFC;
+  --cw-surface-hover: #F2F4F8;
 
-  --cw-border: #E5E7EB;        /* Clean Hairline Border */
-  --cw-border-subtle: #F1F4F8;
+  --cw-border: #E4E7EC;        /* Clean Hairline Border */
+  --cw-border-subtle: #F1F3F7;
   --cw-border-strong: #CBD5E1;
 
-  --cw-heading: #0B1220;
+  --cw-heading: #0F172A;
   --cw-text: #334155;
   --cw-text-secondary: #475569;
   --cw-text-muted: #64748B;
 
-  --cw-primary: #2563EB;
-  --cw-primary-hover: #1D4ED8;
-  --cw-primary-soft: #EFF5FF;
-  --cw-primary-border: #C7DCFF;
-  --cw-accent: #2563EB;
+  --cw-primary: #1D4ED8;
+  --cw-primary-hover: #1E40AF;
+  --cw-primary-soft: #EFF6FF;
+  --cw-primary-border: #BFDBFE;
+  --cw-accent: #1D4ED8;
 
   /* Semantic Status Colors */
-  --cw-success-solid: #10B981;
+  --cw-success-solid: #059669;
   --cw-success: #047857;
   --cw-success-bg: #ECFDF5;
   --cw-success-border: #A7F3D0;
 
-  --cw-warn-solid: #F59E0B;
+  --cw-warn-solid: #D97706;
   --cw-warn: #B45309;
   --cw-warn-bg: #FFFBEB;
   --cw-warn-border: #FDE68A;
 
-  --cw-danger-solid: #EF4444;
+  --cw-danger-solid: #DC2626;
   --cw-danger: #B91C1C;
   --cw-danger-bg: #FEF2F2;
   --cw-danger-border: #FECACA;
@@ -90,12 +90,12 @@
   --cw-info-border: #BFDBFE;
 
   /* Admin Operations Institutional Navy Sidebar */
-  --cw-ops-sidebar-bg: #0B1220;
-  --cw-ops-sidebar-surface: #162235;
+  --cw-ops-sidebar-bg: #0F172A;
+  --cw-ops-sidebar-surface: #1E293B;
   --cw-ops-sidebar-border: rgba(255, 255, 255, 0.08);
   --cw-ops-sidebar-text: #CBD5E1;
   --cw-ops-sidebar-muted: #94A3B8;
-  --cw-ops-sidebar-active: #2563EB;
+  --cw-ops-sidebar-active: #1D4ED8;
 
   /* Hairline Elevation (No bloated blurs) */
   --cw-shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.04);

@@ -91,9 +91,9 @@ export default function UnderwritingListPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Underwriting Desk</p>
+          <p className="cw-page-eyebrow">Underwriting</p>
           <h1 className="cw-page-title">Loan Underwriting Queue</h1>
-          <p className="cw-page-sub">Search, filter, inspect ML risk signals, and record human lending decisions ({total} records).</p>
+          <p className="cw-page-sub">Filter, sort and review submitted loan applications ({total} records).</p>
         </div>
         {hasFilters && (
           <button type="button" className="cw-btn cw-btn-secondary cw-btn-sm" onClick={resetFilters}>

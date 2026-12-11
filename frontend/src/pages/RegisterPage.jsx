@@ -48,42 +48,42 @@ export default function RegisterPage() {
         </Link>
 
         <div style={{ maxWidth: 430 }}>
-          <span className="cw-badge cw-badge-success" style={{ marginBottom: 18 }}>Guided Onboarding</span>
+          <span className="cw-badge cw-badge-success" style={{ marginBottom: 18 }}>Customer Account</span>
           <h2 style={{ fontSize: '1.95rem', fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
-            Start your loan application with transparent terms.
+            Transparent terms, from application to final decision.
           </h2>
           <p style={{ marginTop: 14, color: '#CBD5E1', fontSize: '0.95rem', lineHeight: 1.65 }}>
-            Set up your personal borrower account in seconds to preview affordability, upload verification documents, and follow every decision step.
+            Create your borrower profile in seconds to estimate EMI, upload supporting documents and follow every review step.
           </p>
 
           <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 13 }}>
             {[
-              'Interactive 4-step loan application with review summary',
-              'Live estimated EMI & Debt-to-Income preview',
-              'Instant in-app notifications on underwriter updates',
+              'Step-by-step loan application with clear pre-submit review',
+              'Real-time EMI and Debt-to-Income affordability preview',
+              'Direct notifications whenever your file moves forward',
             ].map((item) => (
               <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: '0.88rem', color: '#E4E7EC' }}>
-                <CheckCircle2 size={16} style={{ color: '#12B76A', flexShrink: 0 }} />
+                <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0 }} />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <p style={{ fontSize: '0.8rem', color: '#98A2B3' }}>Customer roles are strictly scoped for least-privilege access.</p>
+        <p style={{ fontSize: '0.8rem', color: '#98A2B3' }}>Your account is protected with role-isolated JWT security.</p>
       </aside>
 
       <main className="cw-auth-main">
         <div className="cw-auth-card">
           <div className="cw-row-between" style={{ marginBottom: 20 }}>
             <Link to="/">
-              <Logo subtitle="Customer Onboarding" />
+              <Logo subtitle="Lending Portal" />
             </Link>
             <ShieldCheck size={20} style={{ color: 'var(--cw-primary)' }} aria-hidden="true" />
           </div>
 
-          <h1 className="cw-page-title" style={{ fontSize: '1.4rem' }}>Create your account</h1>
-          <p className="cw-page-sub">Start an application and track underwriting decisions in one place.</p>
+          <h1 className="cw-page-title" style={{ fontSize: '1.4rem' }}>Start Your Loan Journey</h1>
+          <p className="cw-page-sub">Create your CreditWise account to apply for a loan and track underwriting updates.</p>
 
           {error && (
             <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 16 }}>

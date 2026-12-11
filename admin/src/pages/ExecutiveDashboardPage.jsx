@@ -72,9 +72,9 @@ export default function ExecutiveDashboardPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Underwriting Operations</p>
-          <h1 className="cw-page-title">Executive Operations Dashboard</h1>
-          <p className="cw-page-sub">Portfolio volume, ML risk distribution, pending queue activity, and governance ledger.</p>
+          <p className="cw-page-eyebrow">Operations</p>
+          <h1 className="cw-page-title">Portfolio &amp; Underwriting Overview</h1>
+          <p className="cw-page-sub">Live application volume, risk tier distribution, active review queue and recent decisions.</p>
         </div>
         <div className="cw-row-center">
           <Link to="/analytics" className="cw-btn cw-btn-secondary">Analytics &amp; Fairness</Link>
@@ -183,13 +183,12 @@ export default function ExecutiveDashboardPage() {
           {recentApplications.length === 0 ? (
             <p className="cw-page-sub">No recent loan submissions to review.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="cw-ledger-list">
               {recentApplications.map((app) => (
                 <Link
                   key={app._id}
                   to={`/underwriting/${app._id}`}
-                  className="cw-card-muted cw-card-interactive cw-row-between"
-                  style={{ background: 'var(--cw-surface)' }}
+                  className="cw-ledger-row"
                 >
                   <div style={{ minWidth: 0 }}>
                     <div className="cw-row-center" style={{ gap: 8, marginBottom: 4 }}>

@@ -75,9 +75,9 @@ export default function AnalyticsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Risk Intelligence &amp; Equity</p>
-          <h1 className="cw-page-title">Analytics, Model Metrics &amp; Fairness</h1>
-          <p className="cw-page-sub">Portfolio distributions, Scikit-learn calibrated performance, and disparity monitoring.</p>
+          <p className="cw-page-eyebrow">Risk &amp; Portfolio Intelligence</p>
+          <h1 className="cw-page-title">Analytics &amp; Fairness Monitoring</h1>
+          <p className="cw-page-sub">Portfolio distributions, validation metrics and decision parity tracking.</p>
         </div>
         <div className="cw-row-center">
           <Button variant="secondary" onClick={() => exportReport('csv')}>

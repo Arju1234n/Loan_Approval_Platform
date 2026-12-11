@@ -70,9 +70,9 @@ export default function ApplicantsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Customer Directory</p>
-          <h1 className="cw-page-title">Applicant Management</h1>
-          <p className="cw-page-sub">Search borrower profiles, view application histories, and manage account access status.</p>
+          <p className="cw-page-eyebrow">Directory</p>
+          <h1 className="cw-page-title">Applicants</h1>
+          <p className="cw-page-sub">Search borrower accounts, inspect application history and manage access status.</p>
         </div>
       </div>
 

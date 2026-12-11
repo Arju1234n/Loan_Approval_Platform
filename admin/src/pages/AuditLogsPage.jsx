@@ -36,9 +36,9 @@ export default function AuditLogsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Compliance Governance</p>
-          <h1 className="cw-page-title">Immutable Audit Logs</h1>
-          <p className="cw-page-sub">Append-only compliance ledger recording every underwriting override, status change, and system update.</p>
+          <p className="cw-page-eyebrow">Compliance</p>
+          <h1 className="cw-page-title">Audit Logs</h1>
+          <p className="cw-page-sub">Append-only activity ledger capturing decisions, overrides, account updates and exports.</p>
         </div>
         <span className="cw-badge cw-badge-info">
           <Lock size={13} /> Read-Only Ledger

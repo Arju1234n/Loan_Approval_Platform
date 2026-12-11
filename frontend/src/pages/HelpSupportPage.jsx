@@ -37,11 +37,11 @@ export default function HelpSupportPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Support Center</p>
-          <h1 className="cw-page-title">Help &amp; Customer Support</h1>
-          <p className="cw-page-sub">Guidance on loan underwriting, affordability checks, and document verification.</p>
+          <p className="cw-page-eyebrow">Support</p>
+          <h1 className="cw-page-title">Help &amp; Support</h1>
+          <p className="cw-page-sub">Answers on review timelines, affordability benchmarks and submitting supporting documents.</p>
         </div>
-        <Link to="/apply" className="cw-btn cw-btn-primary">Start Application</Link>
+        <Link to="/apply" className="cw-btn cw-btn-primary">Apply for Loan</Link>
       </div>
 
       <div className="cw-grid-3">

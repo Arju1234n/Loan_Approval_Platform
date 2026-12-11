@@ -109,7 +109,7 @@ export default function ApplicationDetailsPage() {
       <div className="cw-alert cw-alert-info">
         <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
         <span>
-          <strong>Underwriting Transparency:</strong> Risk assessment insights support our human lending specialists and never automatically finalize your loan outcome.
+          <strong>Human Decision Guarantee:</strong> Credit risk insights help our specialists review affordability and never issue automated rejections.
         </span>
       </div>
 
@@ -173,7 +173,7 @@ export default function ApplicationDetailsPage() {
 
         <Card>
           <CardHeader
-            title="Decision-Support Summary"
+            title="Credit Risk Insights"
             subtitle={`Assessment Status: ${app.mlStatus || 'Completed'}`}
             action={app.riskLevel ? <StatusBadge status={app.riskLevel} /> : null}
           />

@@ -157,8 +157,8 @@ export default function UnderwritingDetailPage() {
 
         <Card style={{ borderTop: '3px solid var(--cw-primary)' }}>
           <CardHeader
-            title="ML Risk Decision Support"
-            subtitle={`Advisory Signal Only · Model Version ${app.modelVersion || 'N/A'}`}
+            title="Credit Risk Insights"
+            subtitle={`Advisory Signal Only · Model v${app.modelVersion || 'N/A'}`}
             action={app.riskLevel ? <StatusBadge status={app.riskLevel} /> : <span className="cw-badge cw-badge-neutral"><Cpu size={12} /> Scoring</span>}
           />
           <div className="cw-kv-grid" style={{ marginBottom: 16 }}>

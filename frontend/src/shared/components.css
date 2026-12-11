@@ -877,8 +877,72 @@
   width: 100%;
 }
 
+/* Fintech Ledger Rows & Connected Metric Strip */
+.cw-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cw-border);
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--cw-shadow-xs);
+}
+
+.cw-stat-cell {
+  background: var(--cw-surface);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cw-ledger-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--cw-radius-lg);
+  background: var(--cw-surface);
+  overflow: hidden;
+}
+
+.cw-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--cw-border-subtle);
+  transition: background-color 0.14s ease;
+}
+
+.cw-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.cw-ledger-row:hover {
+  background: var(--cw-surface-hover);
+}
+
+.cw-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--cw-secondary);
+  cursor: pointer;
+}
+
+.cw-checkbox-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--cw-primary);
+  cursor: pointer;
+}
+
 @media (max-width: 1024px) {
-  .cw-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-grid-4, .cw-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-split-grid, .cw-split-equal { grid-template-columns: 1fr; }
   .cw-stepper-rail, .cw-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -889,9 +953,10 @@
 
 @media (max-width: 640px) {
   .cw-container { padding: 0 16px; }
-  .cw-grid-2, .cw-grid-3, .cw-grid-4, .cw-kv-grid, .cw-kv-grid-3 { grid-template-columns: 1fr; }
+  .cw-grid-2, .cw-grid-3, .cw-grid-4, .cw-kv-grid, .cw-kv-grid-3, .cw-stat-strip { grid-template-columns: 1fr; }
   .cw-stepper-rail, .cw-pipeline { grid-template-columns: 1fr; }
   .cw-auth-card { padding: 24px 20px; }
   .cw-card { padding: 18px; }
   .cw-feature-row { grid-template-columns: 1fr; gap: 6px; }
+  .cw-ledger-row { flex-direction: column; align-items: flex-start; }
 }

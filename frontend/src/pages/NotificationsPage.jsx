@@ -48,9 +48,9 @@ export default function NotificationsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Inbox</p>
+          <p className="cw-page-eyebrow">Updates</p>
           <h1 className="cw-page-title">Notifications</h1>
-          <p className="cw-page-sub">Alerts on submitted applications, info requests, and underwriting decisions.</p>
+          <p className="cw-page-sub">Status updates, information requests and underwriting decisions on your loan files.</p>
         </div>
         {hasUnread && (
           <Button variant="secondary" onClick={markAllRead}>

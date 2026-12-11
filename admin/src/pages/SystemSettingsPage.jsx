@@ -79,9 +79,9 @@ export default function SystemSettingsPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Platform Administration</p>
-          <h1 className="cw-page-title">System Settings &amp; Service Health</h1>
-          <p className="cw-page-sub">Manage notification controls, role permissions, administrator accounts, and service telemetry.</p>
+          <p className="cw-page-eyebrow">Administration</p>
+          <h1 className="cw-page-title">System Settings &amp; Health</h1>
+          <p className="cw-page-sub">Configure underwriting thresholds, decision alerts, role capabilities and service status.</p>
         </div>
       </div>
 

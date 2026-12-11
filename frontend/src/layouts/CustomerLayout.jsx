@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, FilePlus, Activity, History, FileUp,
-  Bell, User, HelpCircle, LogOut, Menu, X, ShieldCheck,
+  Bell, User, HelpCircle, LogOut, Menu, X, ShieldCheck, Calculator,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../hooks/useAuth'
@@ -11,27 +11,29 @@ import Breadcrumb from '../components/Breadcrumb'
 import NotificationBell from '../components/NotificationBell'
 
 const PRIMARY_NAV = [
-  { to: '/dashboard', label: 'Dashboard',      icon: LayoutDashboard },
-  { to: '/apply',     label: 'Apply for Loan', icon: FilePlus },
-  { to: '/status',    label: 'Status Tracker', icon: Activity },
-  { to: '/history',   label: 'History',        icon: History },
-  { to: '/documents', label: 'Documents',      icon: FileUp },
+  { to: '/dashboard',   label: 'Overview',        icon: LayoutDashboard },
+  { to: '/apply',       label: 'Apply for Loan',  icon: FilePlus },
+  { to: '/status',      label: 'Status Tracker',  icon: Activity },
+  { to: '/history',     label: 'Loan History',    icon: History },
+  { to: '/calculators', label: 'EMI & Eligibility', icon: Calculator },
+  { to: '/documents',   label: 'Documents',       icon: FileUp },
 ]
 
 const ACCOUNT_NAV = [
-  { to: '/notifications', label: 'Notifications',      icon: Bell },
-  { to: '/profile',       label: 'Profile & Settings', icon: User },
-  { to: '/support',       label: 'Help & Support',     icon: HelpCircle },
+  { to: '/notifications', label: 'Notifications',   icon: Bell },
+  { to: '/profile',       label: 'Profile',         icon: User },
+  { to: '/support',       label: 'Help & Support',  icon: HelpCircle },
 ]
 
 const CRUMB_LABELS = {
-  dashboard: 'Overview',
-  apply: 'New Loan Application',
-  status: 'Application Tracker',
-  history: 'Application History',
-  documents: 'Document Vault',
+  dashboard: 'Your Financial Overview',
+  apply: 'Apply for a Loan',
+  status: 'Application Tracking',
+  history: 'Your Loan Applications',
+  calculators: 'EMI & Eligibility Calculators',
+  documents: 'Document Submission',
   notifications: 'Notifications',
-  profile: 'Profile & Settings',
+  profile: 'Profile & Security',
   support: 'Help & Support',
   applications: 'Application Details',
   result: 'Application Details',
@@ -172,7 +174,7 @@ export default function CustomerLayout() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="cw-badge cw-badge-neutral cw-topbar-badge">
               <ShieldCheck size={13} style={{ color: 'var(--cw-success-solid)' }} />
-              Human Underwriting Verified
+              Specialist Review
             </span>
             <Link to="/apply" className="cw-btn cw-btn-primary cw-btn-sm">
               <FilePlus size={14} /> Apply for Loan

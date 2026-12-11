@@ -102,12 +102,12 @@ export default function DocumentSubmissionPage() {
     <div className="cw-stack">
       <div className="cw-page-header">
         <div>
-          <p className="cw-page-eyebrow">Protected Document Vault</p>
+          <p className="cw-page-eyebrow">Verification Files</p>
           <h1 className="cw-page-title">Document Submission</h1>
-          <p className="cw-page-sub">Attach signature-verified verification files (PDF, PNG, JPG up to 5 MB).</p>
+          <p className="cw-page-sub">Upload income proofs, bank statements, or collateral files in PDF, PNG or JPG format (up to 5 MB).</p>
         </div>
         <span className="cw-badge cw-badge-success">
-          <ShieldCheck size={13} /> Owner &amp; Underwriter Scoped
+          <ShieldCheck size={13} /> Private &amp; Scoped
         </span>
       </div>
 
