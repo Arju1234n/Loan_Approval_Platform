@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { Eye, EyeOff, Lock, CheckCircle2, Mail } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, ScrollText, Users } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import Logo from '../components/Logo'
 import Button from '../components/Button'
@@ -36,24 +36,80 @@ export default function AdminLoginPage() {
       <aside className="cw-auth-aside">
         <Logo subtitle="Operations Console" dark />
 
-        <div style={{ maxWidth: 430 }}>
-          <span className="cw-badge cw-badge-info" style={{ marginBottom: 18 }}>Staff Access</span>
-          <h2 style={{ fontSize: '1.95rem', fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
-            Underwriting operations, risk review and portfolio analytics.
+        <div style={{ maxWidth: 440 }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '5px 12px',
+              borderRadius: 999,
+              background: 'rgba(37, 99, 235, 0.18)',
+              border: '1px solid rgba(147, 197, 253, 0.25)',
+              color: '#93C5FD',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              marginBottom: 18,
+            }}
+          >
+            Institutional Staff Access
+          </span>
+          <h2 style={{ fontFamily: 'var(--cw-font-display)', fontSize: '2.1rem', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.03em' }}>
+            Underwriting operations, risk review &amp; portfolio analytics.
           </h2>
           <p style={{ marginTop: 14, color: '#CBD5E1', fontSize: '0.94rem', lineHeight: 1.65 }}>
             Dedicated workspace for lending officers and risk analysts with role-based access, document inspection and decision logging.
           </p>
 
-          <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 13 }}>
+          <div
+            style={{
+              marginTop: 28,
+              padding: 16,
+              borderRadius: 16,
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
             {[
-              'Separate administrator authentication and automatic session expiry',
-              'Written decision notes required on every application action',
-              'Complete audit history across approvals, declines and exports',
-            ].map((item) => (
-              <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: '0.86rem', color: '#E4E7EC' }}>
-                <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0 }} />
-                <span>{item}</span>
+              { icon: Users, title: 'Role-Scoped Authentication', meta: 'Strict separation from borrower accounts' },
+              { icon: ShieldCheck, title: 'Mandatory Decision Rationale', meta: 'Written notes on every status change' },
+              { icon: ScrollText, title: 'Immutable Audit Trail', meta: 'Full compliance visibility & CSV exports' },
+            ].map(({ icon: Icon, title, meta }) => (
+              <div
+                key={title}
+                style={{
+                  display: 'flex',
+                  gap: 12,
+                  alignItems: 'center',
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  background: 'rgba(11, 18, 32, 0.5)',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                }}
+              >
+                <span
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 8,
+                    background: 'rgba(16, 185, 129, 0.16)',
+                    color: '#6EE7B7',
+                    display: 'grid',
+                    placeItems: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={15} />
+                </span>
+                <div>
+                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#F8FAFC' }}>{title}</p>
+                  <p style={{ fontSize: '0.74rem', color: '#94A3B8' }}>{meta}</p>
+                </div>
               </div>
             ))}
           </div>

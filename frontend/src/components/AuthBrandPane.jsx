@@ -1,30 +1,68 @@
 import { Link } from 'react-router-dom'
+import { ArrowLeft, CheckCircle2, FileCheck2, Lock, ShieldCheck } from 'lucide-react'
 import Logo from './Logo'
 
-function FintechCurveVisual() {
+function BrandCapabilityCard() {
   return (
-    <div className="cw-login-visual" aria-hidden="true">
-      <svg viewBox="0 0 420 132" width="100%" height="auto" fill="none" role="presentation">
-        <path d="M20 104H400" stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
-        <path d="M20 68H400" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
-        <path d="M20 32H400" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 5" />
+    <div
+      className="cw-login-visual"
+      aria-hidden="true"
+      style={{
+        padding: 20,
+        background: 'linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)',
+        border: '1px solid rgba(255,255,255,0.12)',
+        borderRadius: 16,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#93C5FD' }}>
+          Borrower Workspace
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.72rem', fontWeight: 600, color: '#6EE7B7' }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10B981' }} />
+          Role-Isolated JWT
+        </span>
+      </div>
 
-        <rect x="34" y="76" width="44" height="28" rx="4" fill="rgba(255,255,255,0.06)" />
-        <rect x="114" y="62" width="44" height="42" rx="4" fill="rgba(255,255,255,0.09)" />
-        <rect x="194" y="48" width="44" height="56" rx="4" fill="rgba(29,78,216,0.34)" />
-        <rect x="274" y="34" width="44" height="70" rx="4" fill="rgba(29,78,216,0.52)" />
-        <rect x="354" y="24" width="44" height="80" rx="4" fill="rgba(5,150,105,0.42)" />
-
-        <path
-          d="M44 72C118 58 188 46 258 34C312 26 352 21 384 18"
-          stroke="#60A5FA"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <circle cx="56" cy="70" r="3.5" fill="#60A5FA" />
-        <circle cx="216" cy="41" r="3.5" fill="#60A5FA" />
-        <circle cx="376" cy="19" r="4.5" fill="#10B981" stroke="#0F172A" strokeWidth="1.5" />
-      </svg>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {[
+          { icon: CheckCircle2, title: '4-Step Guided Origination', meta: 'Real-time EMI & DTI checks' },
+          { icon: FileCheck2, title: 'Encrypted Document Vault', meta: 'PDF, PNG & JPG verification proofs' },
+          { icon: ShieldCheck, title: 'Human Specialist Sign-Off', meta: 'Written decision rationale & notes' },
+        ].map(({ icon: Icon, title, meta }) => (
+          <div
+            key={title}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '10px 12px',
+              borderRadius: 10,
+              background: 'rgba(11, 18, 32, 0.55)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+          >
+            <span
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 8,
+                background: 'rgba(37, 99, 235, 0.2)',
+                color: '#93C5FD',
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Icon size={15} />
+            </span>
+            <div>
+              <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#F8FAFC' }}>{title}</p>
+              <p style={{ fontSize: '0.74rem', color: '#94A3B8' }}>{meta}</p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -35,23 +73,40 @@ export default function AuthBrandPane({
 }) {
   return (
     <aside className="cw-login-brand-pane" aria-label="CreditWise overview">
-      <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Link to="/" aria-label="CreditWise Home" style={{ display: 'inline-block' }}>
           <Logo subtitle="Digital Lending Platform" dark markColor="blue" />
+        </Link>
+        <Link
+          to="/"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: '0.78rem',
+            fontWeight: 600,
+            color: '#CBD5E1',
+            padding: '6px 11px',
+            borderRadius: 999,
+            border: '1px solid rgba(255,255,255,0.14)',
+            background: 'rgba(255,255,255,0.04)',
+          }}
+        >
+          <ArrowLeft size={13} /> Home
         </Link>
       </div>
 
       <div className="cw-login-brand-content">
         <div>
-          <h2 className="cw-login-brand-title">{headline}</h2>
+          <h2 className="cw-login-brand-title" style={{ fontFamily: 'var(--cw-font-display)' }}>{headline}</h2>
           <p className="cw-login-brand-sub">{description}</p>
         </div>
 
-        <FintechCurveVisual />
+        <BrandCapabilityCard />
       </div>
 
-      <p style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
-        CreditWise Customer Portal &middot; Protected Role-Scoped Access
+      <p style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: '#94A3B8' }}>
+        <Lock size={13} /> CreditWise Customer Portal &middot; Protected Role-Scoped Access
       </p>
     </aside>
   )

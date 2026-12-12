@@ -5,7 +5,7 @@
 :root {
   /* Typography */
   --cw-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --cw-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cw-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --cw-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --cw-text-xs: 0.75rem;      /* 12px */
@@ -37,36 +37,36 @@
   --cw-radius-full: 9999px;
 
   /* Fintech Palette (Mercury & Stripe Precision) */
-  --cw-navy: #0F172A;          /* Primary Ink / Institutional Dark */
-  --cw-navy-900: #090F1D;
-  --cw-navy-800: #1E293B;
+  --cw-navy: #0B1220;          /* Primary Ink / Institutional Dark */
+  --cw-navy-900: #060B16;
+  --cw-navy-800: #162033;
   --cw-secondary: #334155;
   --cw-slate: #475569;
-  --cw-blue: #1D4ED8;          /* Sophisticated Cobalt Accent */
-  --cw-blue-hover: #1E40AF;
+  --cw-blue: #2563EB;          /* Vibrant Cobalt Accent */
+  --cw-blue-hover: #1D4ED8;
   --cw-blue-soft: #EFF6FF;
   --cw-blue-border: #BFDBFE;
 
-  --cw-bg: #F8F9FB;            /* Warm Off-White Banking Canvas */
-  --cw-bg-subtle: #EEF1F6;
+  --cw-bg: #F8FAFC;            /* Clean Architectural Canvas */
+  --cw-bg-subtle: #EFF3F9;
   --cw-surface: #FFFFFF;       /* Crisp Elevated Card Surface */
-  --cw-surface-muted: #F9FAFC;
-  --cw-surface-hover: #F2F4F8;
+  --cw-surface-muted: #F8FAFD;
+  --cw-surface-hover: #F1F5F9;
 
-  --cw-border: #E4E7EC;        /* Clean Hairline Border */
-  --cw-border-subtle: #F1F3F7;
+  --cw-border: rgba(15, 23, 42, 0.08);
+  --cw-border-subtle: rgba(15, 23, 42, 0.055);
   --cw-border-strong: #CBD5E1;
 
-  --cw-heading: #0F172A;
+  --cw-heading: #0B1220;
   --cw-text: #334155;
   --cw-text-secondary: #475569;
   --cw-text-muted: #64748B;
 
-  --cw-primary: #1D4ED8;
-  --cw-primary-hover: #1E40AF;
+  --cw-primary: #2563EB;
+  --cw-primary-hover: #1D4ED8;
   --cw-primary-soft: #EFF6FF;
   --cw-primary-border: #BFDBFE;
-  --cw-accent: #1D4ED8;
+  --cw-accent: #2563EB;
 
   /* Semantic Status Colors */
   --cw-success-solid: #059669;
@@ -90,18 +90,19 @@
   --cw-info-border: #BFDBFE;
 
   /* Admin Operations Institutional Navy Sidebar */
-  --cw-ops-sidebar-bg: #0F172A;
-  --cw-ops-sidebar-surface: #1E293B;
+  --cw-ops-sidebar-bg: #0B1220;
+  --cw-ops-sidebar-surface: #172135;
   --cw-ops-sidebar-border: rgba(255, 255, 255, 0.08);
   --cw-ops-sidebar-text: #CBD5E1;
   --cw-ops-sidebar-muted: #94A3B8;
-  --cw-ops-sidebar-active: #1D4ED8;
+  --cw-ops-sidebar-active: #2563EB;
 
-  /* Hairline Elevation (No bloated blurs) */
-  --cw-shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.04);
-  --cw-shadow-sm: 0 1px 3px rgba(11, 18, 32, 0.06), 0 1px 2px rgba(11, 18, 32, 0.03);
-  --cw-shadow-md: 0 6px 16px -4px rgba(11, 18, 32, 0.08), 0 2px 4px -2px rgba(11, 18, 32, 0.04);
-  --cw-shadow-lg: 0 16px 32px -8px rgba(11, 18, 32, 0.12), 0 4px 10px -4px rgba(11, 18, 32, 0.05);
+  /* Layered Modern Depth Shadows */
+  --cw-shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.035);
+  --cw-shadow-sm: 0 1px 3px rgba(11, 18, 32, 0.05), 0 4px 12px -2px rgba(11, 18, 32, 0.035);
+  --cw-shadow-md: 0 4px 12px -2px rgba(11, 18, 32, 0.06), 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+  --cw-shadow-lg: 0 18px 42px -10px rgba(11, 18, 32, 0.14), 0 4px 12px -2px rgba(11, 18, 32, 0.05);
+  --cw-shadow-elevated: 0 24px 56px -14px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.05);
 
   /* Focus Ring */
   --cw-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.16);

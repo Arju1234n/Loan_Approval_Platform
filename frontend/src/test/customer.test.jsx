@@ -38,7 +38,8 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     vi.clearAllMocks()
   })
 
-  it('renders login page directly on /, blocks unauthenticated users from protected dashboard, and redirects authenticated users', async () => {
+  it('renders modern landing website on /, supports interactive previews & calculators, and guards dashboard', async () => {
+    const user = userEvent.setup()
     const rootView = renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -46,12 +47,16 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       { user: null, token: null },
     )
     const root = within(rootView.container)
-    expect(await root.findByRole('heading', { name: /Your Financial Journey Starts Here\./i })).toBeInTheDocument()
-    expect(root.getAllByText(/A simpler way to apply for loans and manage your financial applications\./i).length).toBeGreaterThanOrEqual(1)
-    expect(root.getByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(root.getByText(/Sign in to your CreditWise account\./i)).toBeInTheDocument()
-    expect(root.getByRole('link', { name: /^Create Account$/i })).toHaveAttribute('href', '/register')
-    expect(root.getByLabelText(/Remember Me/i)).toBeChecked()
+    expect(await root.findByRole('heading', { name: /Borrow Smarter\.\s*Move Forward with Clarity\./i })).toBeInTheDocument()
+    expect(root.getByRole('link', { name: /Apply for a Loan/i })).toHaveAttribute('href', '/register')
+
+    // Switch interactive Hero loan scenario preview
+    await user.click(root.getByRole('tab', { name: /Home Equity/i }))
+    expect(root.getByText('Residential Expansion')).toBeInTheDocument()
+
+    // Switch interactive Calculator to Loan Eligibility tab
+    await user.click(root.getByRole('tab', { name: /Loan Eligibility/i }))
+    expect(root.getByLabelText(/Desired Loan Amount/i)).toBeInTheDocument()
 
     const protectedView = renderWithAuth(
       <MemoryRouter initialEntries={['/dashboard']}>
@@ -61,13 +66,12 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     )
     expect(await within(protectedView.container).findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
 
-    api.get.mockResolvedValue({ data: { notifications: [], applications: [], summary: {} } })
-    const authView = renderWithAuth(
+    const authRootView = renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
     )
-    expect(await within(authView.container).findByRole('heading', { name: /Your Financial Overview/i })).toBeInTheDocument()
+    expect(await within(authRootView.container).findByRole('link', { name: /Open Dashboard/i })).toHaveAttribute('href', '/dashboard')
   })
 
   it('prevents admin role sessions from accessing customer portal routes', async () => {

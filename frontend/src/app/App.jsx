@@ -5,7 +5,9 @@ import ProtectedRoute from '../routes/ProtectedRoute'
 import GuestRoute from '../routes/GuestRoute'
 import PageLoader from '../components/PageLoader'
 import ErrorBoundary from '../components/ErrorBoundary'
-import LoginPage from '../pages/LoginPage'
+import LandingPage from '../pages/LandingPage'
+
+const LoginPage = lazy(() => import('../pages/LoginPage'))
 
 const RegisterPage = lazy(() => import('../pages/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'))
@@ -26,7 +28,7 @@ export default function App() {
     <ErrorBoundary>
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/" element={<GuestRoute><LoginPage /></GuestRoute>} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

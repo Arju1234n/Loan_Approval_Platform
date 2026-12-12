@@ -59,7 +59,7 @@ export default function LoanCalculators({ compactHeader = false }) {
           : { label: 'Tight Affordability Margin', cls: 'cw-badge-warn' }
 
   return (
-    <div className="cw-card" style={{ padding: compactHeader ? 24 : 30 }}>
+    <div className="cw-card cw-card-lg" style={{ padding: compactHeader ? 24 : 32, boxShadow: 'var(--cw-shadow-md)' }}>
       <div className="cw-row-between" style={{ paddingBottom: 18, borderBottom: '1px solid var(--cw-border-subtle)', marginBottom: 24 }}>
         <div>
           <p className="cw-page-eyebrow" style={{ marginBottom: 4 }}>Payment Planning</p>
