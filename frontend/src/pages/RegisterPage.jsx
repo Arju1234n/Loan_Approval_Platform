@@ -4,7 +4,6 @@ import { Eye, EyeOff, CheckCircle2, Circle, User, Mail, Phone, Lock } from 'luci
 import toast from 'react-hot-toast'
 import { useAuth } from '../hooks/useAuth'
 import Logo from '../components/Logo'
-import AuthBrandPane from '../components/AuthBrandPane'
 import Button from '../components/Button'
 import { FormField, Input } from '../components/FormField'
 
@@ -22,7 +21,6 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   const hasMinLen = password.length >= 6
-  const hasMixedChar = /[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password)
   const normalizedDigits = phone.replace(/\D/g, '')
 
   const handleSubmit = async (e) => {
@@ -62,22 +60,22 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="cw-login-shell">
-      <AuthBrandPane
-        headline="Your Financial Journey Starts Here."
-        description="A simpler way to apply for loans and manage your financial applications."
-      />
+    <div className="cw-auth-page-wrap">
+      <header className="cw-auth-topbar">
+        <div className="cw-auth-topbar-inner">
+          <Link to="/" aria-label="CreditWise Home">
+            <Logo markColor="blue" />
+          </Link>
+          <Link to="/login" className="cw-btn cw-btn-secondary cw-btn-sm">
+            Login
+          </Link>
+        </div>
+      </header>
 
-      <main className="cw-login-form-pane">
-        <div className="cw-login-panel">
-          <div className="cw-login-mobile-brand">
-            <Link to="/" aria-label="CreditWise Home" style={{ display: 'inline-block' }}>
-              <Logo subtitle="Digital Lending Platform" />
-            </Link>
-          </div>
-
-          <h1 className="cw-login-heading">Create Your Account</h1>
-          <p className="cw-login-desc">Start your financial journey with CreditWise.</p>
+      <main className="cw-auth-center">
+        <div className="cw-auth-form-card" style={{ maxWidth: 460 }}>
+          <h1 className="cw-auth-heading">Create your account</h1>
+          <p className="cw-auth-desc">Apply for loans and track approval updates in one place.</p>
 
           {error && (
             <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 16 }}>
@@ -85,12 +83,12 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="cw-login-form" style={{ marginTop: 22, gap: 15 }}>
-            <FormField id="reg-name" label="Full Name">
+          <form onSubmit={handleSubmit} noValidate className="cw-auth-form" style={{ marginTop: 20 }}>
+            <FormField id="reg-name" label="Full name">
               <Input
                 id="reg-name"
                 type="text"
-                className="cw-login-input"
+                className="cw-auth-input"
                 prefix={<User size={15} />}
                 placeholder="Asha Mehta"
                 value={name}
@@ -101,11 +99,11 @@ export default function RegisterPage() {
               />
             </FormField>
 
-            <FormField id="reg-email" label="Email Address">
+            <FormField id="reg-email" label="Email">
               <Input
                 id="reg-email"
                 type="email"
-                className="cw-login-input"
+                className="cw-auth-input"
                 prefix={<Mail size={15} />}
                 placeholder="asha@example.com"
                 value={email}
@@ -115,11 +113,11 @@ export default function RegisterPage() {
               />
             </FormField>
 
-            <FormField id="reg-phone" label="Phone Number">
+            <FormField id="reg-phone" label="Phone number">
               <Input
                 id="reg-phone"
                 type="tel"
-                className="cw-login-input"
+                className="cw-auth-input"
                 prefix={<Phone size={15} />}
                 placeholder="+91 98765 43210"
                 value={phone}
@@ -132,7 +130,7 @@ export default function RegisterPage() {
               <Input
                 id="reg-password"
                 type={showPassword ? 'text' : 'password'}
-                className="cw-login-input"
+                className="cw-auth-input"
                 prefix={<Lock size={15} />}
                 placeholder="Create a password"
                 value={password}
@@ -151,23 +149,17 @@ export default function RegisterPage() {
                   </button>
                 )}
               />
-              <ul style={{ listStyle: 'none', marginTop: 6, display: 'flex', flexDirection: 'column', gap: 3, fontSize: '0.75rem', color: 'var(--cw-text-muted)' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: 6, color: hasMinLen ? 'var(--cw-success)' : 'var(--cw-text-muted)' }}>
-                  {hasMinLen ? <CheckCircle2 size={13} /> : <Circle size={13} />}
-                  <span>Minimum 6 characters (required)</span>
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: 6, color: hasMixedChar ? 'var(--cw-success)' : 'var(--cw-text-muted)' }}>
-                  {hasMixedChar ? <CheckCircle2 size={13} /> : <Circle size={13} />}
-                  <span>Number or symbol recommended</span>
-                </li>
-              </ul>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: '0.75rem', color: hasMinLen ? 'var(--cw-success)' : 'var(--cw-text-muted)' }}>
+                {hasMinLen ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                <span>At least 6 characters</span>
+              </div>
             </FormField>
 
-            <FormField id="reg-confirm-password" label="Confirm Password">
+            <FormField id="reg-confirm-password" label="Confirm password">
               <Input
                 id="reg-confirm-password"
                 type={showConfirmPassword ? 'text' : 'password'}
-                className="cw-login-input"
+                className="cw-auth-input"
                 prefix={<Lock size={15} />}
                 placeholder="Re-enter your password"
                 value={confirmPassword}
@@ -188,15 +180,15 @@ export default function RegisterPage() {
               />
             </FormField>
 
-            <Button id="register-submit" type="submit" block loading={submitting} className="cw-login-submit">
-              {submitting ? 'Creating Account...' : 'Create Account'}
+            <Button id="register-submit" type="submit" block loading={submitting} className="cw-auth-submit">
+              {submitting ? 'Creating account...' : 'Create account'}
             </Button>
           </form>
 
-          <p style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.86rem', color: 'var(--cw-text-muted)' }}>
+          <p style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.875rem', color: 'var(--cw-text-muted)' }}>
             Already have an account?{' '}
             <Link to="/login" style={{ color: 'var(--cw-primary)', fontWeight: 600 }}>
-              Sign In
+              Login
             </Link>
           </p>
         </div>

@@ -57,9 +57,9 @@ export default function CustomerLoginForm() {
   }
 
   return (
-    <div className="cw-login-card-surface">
-      <h1 className="cw-login-heading">Welcome Back</h1>
-      <p className="cw-login-desc">Sign in to your CreditWise account.</p>
+    <div>
+      <h1 className="cw-auth-heading">Welcome back</h1>
+      <p className="cw-auth-desc">Sign in to manage your loan applications.</p>
 
       {error && (
         <div className="cw-alert cw-alert-danger" role="alert" style={{ marginTop: 18 }}>
@@ -67,12 +67,12 @@ export default function CustomerLoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="cw-login-form" noValidate>
-        <FormField id="login-email" label="Email Address">
+      <form onSubmit={handleSubmit} className="cw-auth-form" noValidate>
+        <FormField id="login-email" label="Email">
           <Input
             id="login-email"
             type="email"
-            className="cw-login-input"
+            className="cw-auth-input"
             prefix={<Mail size={15} />}
             placeholder="you@example.com"
             value={email}
@@ -87,14 +87,14 @@ export default function CustomerLoginForm() {
           label="Password"
           action={(
             <Link to="/forgot-password" style={{ fontSize: '0.8125rem', color: 'var(--cw-primary)', fontWeight: 600 }}>
-              Forgot Password?
+              Forgot password?
             </Link>
           )}
         >
           <Input
             id="login-password"
             type={showPassword ? 'text' : 'password'}
-            className="cw-login-input"
+            className="cw-auth-input"
             prefix={<Lock size={15} />}
             placeholder="Enter your password"
             value={password}
@@ -120,18 +120,18 @@ export default function CustomerLoginForm() {
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
           />
-          <span>Remember Me</span>
+          <span>Remember me</span>
         </label>
 
-        <Button id="login-submit" type="submit" block loading={submitting} className="cw-login-submit">
-          {submitting ? 'Signing In...' : 'Sign In'}
+        <Button id="login-submit" type="submit" block loading={submitting} className="cw-auth-submit">
+          {submitting ? 'Logging in...' : 'Login'}
         </Button>
       </form>
 
-      <p style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.86rem', color: 'var(--cw-text-muted)' }}>
+      <p style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--cw-border-subtle)', textAlign: 'center', fontSize: '0.875rem', color: 'var(--cw-text-muted)' }}>
         Don&apos;t have an account?{' '}
         <Link to="/register" style={{ color: 'var(--cw-primary)', fontWeight: 600 }}>
-          Create Account
+          Create account
         </Link>
       </p>
     </div>

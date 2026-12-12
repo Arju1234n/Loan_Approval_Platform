@@ -38,7 +38,7 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     vi.clearAllMocks()
   })
 
-  it('renders modern landing website on /, supports interactive previews & calculators, and guards dashboard', async () => {
+  it('renders simple banking homepage on /, supports EMI calculator, and guards dashboard', async () => {
     const user = userEvent.setup()
     const rootView = renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
@@ -47,12 +47,11 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       { user: null, token: null },
     )
     const root = within(rootView.container)
-    expect(await root.findByRole('heading', { name: /Borrow Smarter\.\s*Move Forward with Clarity\./i })).toBeInTheDocument()
-    expect(root.getByRole('link', { name: /Apply for a Loan/i })).toHaveAttribute('href', '/register')
-
-    // Switch interactive Hero loan scenario preview
-    await user.click(root.getByRole('tab', { name: /Home Equity/i }))
-    expect(root.getByText('Residential Expansion')).toBeInTheDocument()
+    expect(await root.findByRole('heading', { name: /Smart Loans\. Clear Decisions\./i })).toBeInTheDocument()
+    expect(root.getByText(/Manage your loan applications, estimate EMIs and track approval status with confidence\./i)).toBeInTheDocument()
+    const getStartedLinks = root.getAllByRole('link', { name: /Get Started/i })
+    expect(getStartedLinks.some((link) => link.getAttribute('href') === '/register')).toBe(true)
+    expect(root.getByRole('link', { name: /Calculate EMI/i })).toHaveAttribute('href', '#emi-calculator')
 
     // Switch interactive Calculator to Loan Eligibility tab
     await user.click(root.getByRole('tab', { name: /Loan Eligibility/i }))
@@ -64,14 +63,14 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       </MemoryRouter>,
       { user: null, token: null },
     )
-    expect(await within(protectedView.container).findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
+    expect(await within(protectedView.container).findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument()
 
     const authRootView = renderWithAuth(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
     )
-    expect(await within(authRootView.container).findByRole('link', { name: /Open Dashboard/i })).toHaveAttribute('href', '/dashboard')
+    expect(await within(authRootView.container).findByRole('link', { name: /^Dashboard/i })).toHaveAttribute('href', '/dashboard')
   })
 
   it('prevents admin role sessions from accessing customer portal routes', async () => {
@@ -94,13 +93,13 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
       { user: null, token: null, login: loginFn },
     )
 
-    expect(await screen.findByRole('heading', { name: /Welcome Back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Sign in to your CreditWise account\./i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Forgot Password\?/i })).toHaveAttribute('href', '/forgot-password')
-    expect(screen.getByRole('link', { name: /^Create Account$/i })).toHaveAttribute('href', '/register')
+    expect(await screen.findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to manage your loan applications\./i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Forgot password\?/i })).toHaveAttribute('href', '/forgot-password')
+    expect(screen.getByRole('link', { name: /^Create account$/i })).toHaveAttribute('href', '/register')
 
     // Validation check on empty submit
-    await user.click(screen.getByRole('button', { name: /^Sign In$/i }))
+    await user.click(screen.getByRole('button', { name: /^Login$/i }))
     expect(screen.getByRole('alert')).toHaveTextContent(/valid email address/i)
 
     // Password visibility toggle
@@ -109,9 +108,9 @@ describe('Customer Portal (@creditwise/customer-web)', () => {
     await user.click(screen.getByRole('button', { name: /Show password/i }))
     expect(passInput).toHaveAttribute('type', 'text')
 
-    await user.type(screen.getByLabelText(/Email address/i), 'asha@example.com')
+    await user.type(screen.getByLabelText(/^Email/i), 'asha@example.com')
     await user.type(passInput, 'Secret@123')
-    await user.click(screen.getByRole('button', { name: /^Sign In$/i }))
+    await user.click(screen.getByRole('button', { name: /^Login$/i }))
     await waitFor(() => expect(loginFn).toHaveBeenCalledWith('asha@example.com', 'Secret@123'))
   })
 

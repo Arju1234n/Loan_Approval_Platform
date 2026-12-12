@@ -59,12 +59,11 @@ export default function LoanCalculators({ compactHeader = false }) {
           : { label: 'Tight Affordability Margin', cls: 'cw-badge-warn' }
 
   return (
-    <div className="cw-card cw-card-lg" style={{ padding: compactHeader ? 24 : 32, boxShadow: 'var(--cw-shadow-md)' }}>
+    <div className="cw-card cw-card-lg" style={{ padding: compactHeader ? 24 : 30 }}>
       <div className="cw-row-between" style={{ paddingBottom: 18, borderBottom: '1px solid var(--cw-border-subtle)', marginBottom: 24 }}>
         <div>
-          <p className="cw-page-eyebrow" style={{ marginBottom: 4 }}>Payment Planning</p>
-          <h2 className="cw-card-title" style={{ fontSize: '1.22rem' }}>Interactive EMI &amp; Affordability Calculator</h2>
-          <p className="cw-card-sub">Adjust loan principal, tenure and rate to preview monthly payments before you apply.</p>
+          <h2 className="cw-card-title" style={{ fontSize: '1.25rem' }}>EMI &amp; Loan Calculator</h2>
+          <p className="cw-card-sub">Adjust loan amount, duration and interest rate to estimate monthly payments.</p>
         </div>
 
         <div className="cw-tabs" role="tablist" aria-label="Calculator mode">
@@ -156,45 +155,45 @@ export default function LoanCalculators({ compactHeader = false }) {
             </div>
           </div>
 
-          {/* Institutional Navy Payment Summary Readout */}
-          <div className="cw-calc-navy-panel">
+          {/* Clean Light Payment Summary Card */}
+          <div className="cw-calc-light-panel">
             <div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94A3B8' }}>
-                Estimated Monthly Installment
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--cw-text-muted)' }}>
+                Estimated Monthly Payment (EMI)
               </span>
-              <p className="cw-tabular" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.15, marginTop: 4 }}>
+              <p className="cw-tabular" style={{ fontSize: '2.1rem', fontWeight: 700, color: 'var(--cw-primary)', lineHeight: 1.15, marginTop: 4 }}>
                 {formatINR(monthlyEmi)}
-                <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#94A3B8' }}> / month</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--cw-text-muted)' }}> / month</span>
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '14px 0', borderTop: '1px solid rgba(255,255,255,0.1)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '14px 0', borderTop: '1px solid var(--cw-border)', borderBottom: '1px solid var(--cw-border)' }}>
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8', display: 'block' }}>Principal</span>
-                <strong className="cw-tabular" style={{ fontSize: '0.98rem', color: '#FFFFFF' }}>{formatINR(emiAmount)}</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--cw-text-muted)', display: 'block' }}>Loan Principal</span>
+                <strong className="cw-tabular" style={{ fontSize: '1rem', color: 'var(--cw-heading)' }}>{formatINR(emiAmount)}</strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8', display: 'block' }}>Total Interest</span>
-                <strong className="cw-tabular" style={{ fontSize: '0.98rem', color: '#93C5FD' }}>{formatINR(totalInterest)}</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--cw-text-muted)', display: 'block' }}>Total Interest</span>
+                <strong className="cw-tabular" style={{ fontSize: '1rem', color: 'var(--cw-heading)' }}>{formatINR(totalInterest)}</strong>
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8', display: 'block' }}>Total Repayment ({emiTerm} payments)</span>
-                <strong className="cw-tabular" style={{ fontSize: '0.98rem', color: '#FFFFFF' }}>{formatINR(totalPayment)}</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--cw-text-muted)', display: 'block' }}>Total Repayment ({emiTerm} months)</span>
+                <strong className="cw-tabular" style={{ fontSize: '1rem', color: 'var(--cw-heading)' }}>{formatINR(totalPayment)}</strong>
               </div>
             </div>
 
             <div>
-              <div className="cw-row-between" style={{ fontSize: '0.74rem', color: '#CBD5E1', marginBottom: 6 }}>
+              <div className="cw-row-between" style={{ fontSize: '0.76rem', color: 'var(--cw-text-secondary)', marginBottom: 6 }}>
                 <span>Principal ({principalPct}%)</span>
                 <span>Interest ({100 - principalPct}%)</span>
               </div>
-              <div style={{ height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }} aria-hidden="true">
-                <div style={{ width: `${principalPct}%`, height: '100%', background: '#3B82F6', transition: 'width 0.2s ease' }} />
+              <div style={{ height: 7, borderRadius: 999, background: '#E5E7EB', overflow: 'hidden' }} aria-hidden="true">
+                <div style={{ width: `${principalPct}%`, height: '100%', background: 'var(--cw-primary)', transition: 'width 0.2s ease' }} />
               </div>
             </div>
 
             <Link to={user ? '/apply' : '/register'} className="cw-btn cw-btn-primary cw-btn-block">
-              Apply With These Terms <ArrowRight size={15} />
+              Get Started <ArrowRight size={15} />
             </Link>
           </div>
         </div>

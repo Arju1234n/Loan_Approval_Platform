@@ -234,12 +234,11 @@
 .cw-btn-primary {
   background: var(--cw-primary);
   color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.18);
 }
 .cw-btn-primary:hover:not(:disabled) {
   background: var(--cw-primary-hover);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
 }
 .cw-btn-navy {
   background: var(--cw-navy);
